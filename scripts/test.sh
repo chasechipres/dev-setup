@@ -23,7 +23,7 @@ grep -rqs "my old rules" "$HOME/.claude/backups" || fail "the old CLAUDE.md wasn
 grep -q '"theme": "dark"' "$HOME/.claude/settings.json" && grep -q '"sessionUrl": false' "$HOME/.claude/settings.json" || fail "settings merge"
 ok "install keeps this device's settings and backs up what it replaces"
 
-"$repo/install.sh" --check > /dev/null || fail "--check should pass after an install"
+after=$("$repo/install.sh" --check) || fail "--check should pass after an install: $after"
 before=$(ls "$HOME/.claude/backups" | wc -l); "$repo/install.sh" > /dev/null
 [ "$(ls "$HOME/.claude/backups" | wc -l)" = "$before" ] || fail "a second install should change nothing"
 ok "a second install changes nothing"

@@ -12,6 +12,7 @@ case "${1:-}" in
 esac
 
 repo=$(cd "$(dirname "$0")" && pwd)
+native=$(cd "$repo" && { pwd -W 2>/dev/null || pwd; }) # C:/... in Git Bash, which programs outside it need
 conf="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 backup="$conf/backups/claude-setup-$(date +%Y%m%d-%H%M%S)"
 differs=0
@@ -23,7 +24,7 @@ save() { if [ -e "$1" ]; then mkdir -p "$backup" && cp -p "$1" "$backup/" && say
 #    An import, not a symlink: Windows needs Developer Mode or an administrator to make symlinks.
 case "$repo" in
   "$HOME"/*) path="~/${repo#"$HOME"/}" ;;
-  *) path=$(cd "$repo" && { pwd -W 2>/dev/null || pwd; }) ;;
+  *) path=$native ;;
 esac
 line="@${path// /\\ }/home/CLAUDE.md" # a space in an import path needs a backslash
 rules="$conf/CLAUDE.md"
@@ -76,12 +77,12 @@ with open(mine, "w", encoding="utf-8", newline="\n") as f:
 fi
 
 # 3. Remember where this clone is, for the plugin's session-start pull.
-if [ "$(git config --global claude-setup.dir || true)" = "$repo" ]; then
+if [ "$(git config --global claude-setup.dir || true)" = "$native" ]; then
   say "ok" "git knows where this clone is"
 elif [ $check = 1 ]; then
   say "differs" "git doesn't know where this clone is"; differs=1
 else
-  git config --global claude-setup.dir "$repo"
+  git config --global claude-setup.dir "$native"
   say "wrote" "git config --global claude-setup.dir"
 fi
 

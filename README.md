@@ -1,0 +1,85 @@
+# claude-setup
+
+How I run Claude Code: my global rules, the skills I use, and the free server that keeps it running. One repo, so every
+device I work from behaves the same, and so I have to write down why each rule exists.
+
+**Start with [DECISIONS.md](DECISIONS.md)** if you want the thinking rather than the files.
+
+## What's here
+
+| Path | What it is |
+|---|---|
+| [`home/CLAUDE.md`](home/CLAUDE.md) | My global rules, loaded in every project on every computer |
+| [`home/settings.json`](home/settings.json) | The few settings every device shares |
+| [`plugins/chase/`](plugins/chase) | My own skills and hooks |
+| [`plugins/forks/`](plugins/forks) | Other people's skills I use, with source, license and version in [`UPSTREAMS.tsv`](UPSTREAMS.tsv) |
+| [`docs/oracle-cloud.md`](docs/oracle-cloud.md) | The $0 cloud server my Claude sessions run on |
+| [`DECISIONS.md`](DECISIONS.md) | Why each rule exists, and what went wrong first |
+
+A project's own rules stay in that project, because that's where Claude reads them. Each shows a different kind of rule:
+
+| Project | What its CLAUDE.md is about |
+|---|---|
+| [fine-print](https://github.com/chasechipres/fine-print/blob/main/CLAUDE.md) | An agent that reports while tested code decides |
+| [whiteboard](https://github.com/chasechipres/whiteboard/blob/main/CLAUDE.md) | A coach that must hint and never solve |
+| [runway](https://github.com/chasechipres/runway/blob/main/CLAUDE.md) | What Claude may never see: tokens, account numbers, transactions |
+| [playlist-porter](https://github.com/chasechipres/playlist-porter/blob/main/CLAUDE.md) | Invariants: nothing is written until the user confirms |
+| [personal-website](https://github.com/chasechipres/personal-website/blob/main/CLAUDE.md) | Shipping to production through pull requests |
+
+## How it reaches each device
+
+```mermaid
+flowchart LR
+    R[("this repo<br/>main")]
+    R -->|"claude.ai account<br/>syncs the plugins"| P["skills + hooks"]
+    R -->|"git pull at session start"| G["global rules"]
+    P --> PC["PC · Mac · server"]
+    P --> C["cloud sessions · phone"]
+    G --> PC
+```
+
+| Part | PC, Mac, server | Cloud sessions |
+|---|---|---|
+| Skills and hooks | yes | yes |
+| Global rules | yes, after `install.sh` | no: they read only each repo's own CLAUDE.md |
+
+**Once per account:** on claude.ai, Customize → Plugins → Add → Add marketplace, enter `chasechipres/claude-setup`, add
+`chase` and `forks`, and turn on **Sync automatically**.
+
+**Once per computer** (Git Bash on Windows):
+
+```sh
+git clone https://github.com/chasechipres/claude-setup && ./claude-setup/install.sh
+```
+
+It turns `~/.claude/CLAUDE.md` into one line that imports `home/CLAUDE.md`, adds the shared settings, and backs up
+whatever it replaces. `./install.sh --check` says whether a device has drifted. After that a hook pulls this repo when a
+session starts, so a merged change is live from the next session.
+
+**What stays on each device:** logins, model, theme, permissions, session history, and anything that names a machine.
+
+## Skills
+
+| Skill | Use it to |
+|---|---|
+| `/chase:new-repo` | Give a repo my guards: no AI attribution, README kept current, squash-only PRs |
+| `/forks:drive-screen` | Let Claude click through an app or console that has no command line ([source](https://github.com/coleam00/skills)) |
+
+I don't keep a `commands/` folder: Claude Code has merged commands into skills, and a skill is still run with `/name`.
+
+### Copying in someone else's skill
+
+```sh
+scripts/fork.sh add owner/repo path/to/skill "why I use it"
+scripts/fork.sh check        # has the source changed?
+scripts/fork.sh update plugins/forks/skills/NAME
+```
+
+An update keeps my edits and lands as a diff I read first, because a skill is instructions that run with my permissions.
+
+## Changing it
+
+Branch, pull request, squash merge. `scripts/test.sh` runs the installer and hooks in a throwaway home folder, and CI
+runs it on Linux and Windows. `scripts/check-private.sh` and gitleaks keep addresses, account ids and keys out.
+
+My own files are [MIT licensed](LICENSE). Copied files keep their authors' licenses.

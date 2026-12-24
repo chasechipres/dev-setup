@@ -1,0 +1,11 @@
+# Files Claude Code keeps in ~/.claude that must never land here
+.credentials.json
+.claude.json
+history.jsonl
+settings.local.json
+projects/
+sessions/
+*.key
+*.pem
+.env*
+__pycache__/

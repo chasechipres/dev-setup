@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# Point this device's ~/.claude at this repo. Safe to run again. On Windows, run it in Git Bash.
+#   ./install.sh           set up or repair this device (anything replaced is backed up first)
+#   ./install.sh --check   only report what differs; changes nothing, exits 1 if something does
+set -euo pipefail
+
+check=0
+case "${1:-}" in
+  --check) check=1 ;;
+  "") ;;
+  *) echo "usage: ./install.sh [--check]" >&2; exit 2 ;;
+esac
+
+repo=$(cd "$(dirname "$0")" && pwd)
+conf="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+backup="$conf/backups/claude-setup-$(date +%Y%m%d-%H%M%S)"
+differs=0
+
+say() { printf '%-10s %s\n' "$1" "$2"; }
+save() { if [ -e "$1" ]; then mkdir -p "$backup" && cp -p "$1" "$backup/" && say "backed up" "$backup/$(basename "$1")"; fi; }
+
+# 1. Global rules. ~/.claude/CLAUDE.md becomes one import line, so a git pull is all it takes to update them.
+#    An import, not a symlink: Windows needs Developer Mode or an administrator to make symlinks.
+case "$repo" in
+  "$HOME"/*) path="~/${repo#"$HOME"/}" ;;
+  *) path=$(cd "$repo" && { pwd -W 2>/dev/null || pwd; }) ;;
+esac
+line="@${path// /\\ }/home/CLAUDE.md" # a space in an import path needs a backslash
+rules="$conf/CLAUDE.md"
+if [ -f "$rules" ] && [ "$(tr -d '\r' < "$rules")" = "$line" ]; then
+  say "ok" "$rules imports this repo"
+elif [ $check = 1 ]; then
+  say "differs" "$rules doesn't import this repo"; differs=1
+else
+  mkdir -p "$conf"; save "$rules"
+  printf '%s\n' "$line" > "$rules"
+  say "wrote" "$rules"
+fi
+
+# 2. Shared settings. Only the keys in home/settings.json are set; everything else on this device stays as it is.
+py=()
+for c in python3 python "uv run --no-project python"; do
+  read -ra try <<< "$c"
+  if "${try[@]}" -c "" >/dev/null 2>&1; then py=("${try[@]}"); break; fi
+done
+settings="$conf/settings.json"
+if [ ${#py[@]} -eq 0 ]; then
+  say "skipped" "settings: no Python found, so add the keys in home/settings.json to $settings by hand"; differs=1
+else
+  merge='
+import json, os, sys
+shared, mine, write = sys.argv[1], sys.argv[2], sys.argv[3] == "write"
+want = json.load(open(shared, encoding="utf-8"))
+have = json.load(open(mine, encoding="utf-8")) if os.path.exists(mine) else {}
+if all(have.get(k) == v for k, v in want.items()):
+    sys.exit(0)
+if not write:
+    sys.exit(3)
+have.update(want)
+with open(mine, "w", encoding="utf-8", newline="\n") as f:
+    json.dump(have, f, indent=2, ensure_ascii=False)
+    f.write("\n")
+'
+  rc=0; "${py[@]}" -c "$merge" "$repo/home/settings.json" "$settings" look || rc=$?
+  if [ $rc = 0 ]; then
+    say "ok" "$settings has the shared keys"
+  elif [ $rc != 3 ]; then
+    say "stopped" "$settings isn't valid JSON; fix it and run this again"; exit 1
+  elif [ $check = 1 ]; then
+    say "differs" "$settings is missing shared keys"; differs=1
+  else
+    save "$settings"
+    "${py[@]}" -c "$merge" "$repo/home/settings.json" "$settings" write
+    say "wrote" "$settings"
+  fi
+fi
+
+# 3. Remember where this clone is, for the plugin's session-start pull.
+if [ "$(git config --global claude-setup.dir || true)" = "$repo" ]; then
+  say "ok" "git knows where this clone is"
+elif [ $check = 1 ]; then
+  say "differs" "git doesn't know where this clone is"; differs=1
+else
+  git config --global claude-setup.dir "$repo"
+  say "wrote" "git config --global claude-setup.dir"
+fi
+
+if [ $check = 1 ]; then exit $differs; fi
+git -C "$repo" config core.hooksPath .githooks 2>/dev/null || true
+echo "Done. New Claude Code sessions on this device use these rules."

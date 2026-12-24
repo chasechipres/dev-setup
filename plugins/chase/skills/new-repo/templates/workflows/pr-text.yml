@@ -1,0 +1,31 @@
+name: pr-text
+
+# A squash merge uses the PR's title and description as the commit on main, so they get the same check as commit
+# messages (.githooks/commit-msg): no Claude or AI attribution lines, session links or footers. Every commit on the
+# PR is checked too (message, author and committer), since a merge or rebase would keep them.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  no-attribution:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check the title and description
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: printf '%s\n%s\n' "$TITLE" "$BODY" > "$RUNNER_TEMP/pr.txt" && sh .githooks/no-attribution "$RUNNER_TEMP/pr.txt" --pr
+      - name: Check every commit on the PR
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git log --format='%B%nauthor: %an <%ae>%ncommitter: %cn <%ce>' "$BASE..$HEAD" > "$RUNNER_TEMP/commits.txt"
+          sh .githooks/no-attribution "$RUNNER_TEMP/commits.txt" --pr

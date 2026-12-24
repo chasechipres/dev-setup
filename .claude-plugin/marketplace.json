@@ -1,0 +1,17 @@
+{
+  "name": "chase-setup",
+  "description": "My Claude skills and hooks, shared by every device I use",
+  "owner": { "name": "Chase Chipres" },
+  "plugins": [
+    {
+      "name": "chase",
+      "source": "./plugins/chase",
+      "description": "My own skills and the two hooks that keep every device honest"
+    },
+    {
+      "name": "forks",
+      "source": "./plugins/forks",
+      "description": "Skills by other people that I use, each with its source and license"
+    }
+  ]
+}

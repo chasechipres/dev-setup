@@ -62,7 +62,7 @@ session starts, so a merged change is live from the next session.
 
 | Skill | Use it to |
 |---|---|
-| `/chase:new-repo` | Give a repo my guards: no AI attribution, README kept current, squash-only PRs |
+| `/chase:new-repo` | Give a repo my guards: no AI attribution, checks before a push, README kept current, squash-only PRs |
 | `/forks:drive-screen` | Let Claude click through an app or console that has no command line ([source](https://github.com/coleam00/skills)) |
 
 I don't keep a `commands/` folder: Claude Code has merged commands into skills, and a skill is still run with `/name`.
@@ -80,6 +80,8 @@ An update keeps my edits and lands as a diff I read first, because a skill is in
 ## Changing it
 
 Branch, pull request, squash merge. `scripts/test.sh` runs the installer and hooks in a throwaway home folder, and CI
-runs it on Linux and Windows. `scripts/check-private.sh` and gitleaks keep addresses, account ids and keys out.
+runs it on Linux and Windows. `scripts/check-private.sh` and gitleaks keep addresses, account ids and keys out. This repo
+uses the attribution hooks and check it hands to the others; `install.sh` turns the hooks on, and in a clone without it,
+`git config core.hooksPath .githooks` does.
 
 My own files are [MIT licensed](LICENSE). Copied files keep their authors' licenses.

@@ -1,0 +1,3 @@
+#!/bin/sh
+# This repo uses the same hooks it hands to the others.
+exec sh plugins/chase/skills/new-repo/templates/githooks/pre-push "$@"

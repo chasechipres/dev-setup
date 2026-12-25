@@ -3,6 +3,17 @@
 Newest first. Each entry is what happened, what I decided and what it costs me. If an entry stops being true, I change
 the rule and say so here instead of deleting the entry.
 
+## Ponytail replaces the Karpathy guidelines (December 2026)
+
+**What happened:** I found Ponytail in a video about Claude skills. It covers the same ground as the guidelines I started
+from, keeping changes small, and adds what to do first: reuse what the codebase has, fix a bug at its root, leave a test.
+
+**Decided:** its one-page rules file replaces the guidelines, unchanged, in the same place. I left out its plugin, which adds
+hooks at the start of a session, on every prompt and on every subagent.
+
+**Cost:** the old rules said to ask when a request is unclear, and these build the smallest version instead. They also drop
+"leave unrelated code alone" and "plan each step with its check". When I want the questions first, I run `/forks:grilling`.
+
 ## The off-limits list stays on the device (December 2026)
 
 **What happened:** one of my global rules named an old repo Claude must never touch. That's worth a rule on every computer,
@@ -78,6 +89,8 @@ Code, a git hook, and a CI check on the PR's text and commits.
 **Cost:** more machinery than the problem looks like it needs. Each layer catches what the one before it can't see.
 
 ## Someone else's rules as my base (October 2026)
+
+**Changed in December 2026:** Ponytail is the base now, as above. The rest of this entry is how it started.
 
 **What happened:** I had no global CLAUDE.md, so each project started from nothing.
 

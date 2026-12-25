@@ -9,7 +9,7 @@ device I work from behaves the same, and so I have to write down why each rule e
 
 | Path | What it is |
 |---|---|
-| [`home/CLAUDE.md`](home/CLAUDE.md) | My global rules, loaded in every project on every computer |
+| [`home/CLAUDE.md`](home/CLAUDE.md) | My global rules, loaded in every project on every computer, with [Ponytail's](https://github.com/DietrichGebert/ponytail) one-page rules as the base |
 | [`home/settings.json`](home/settings.json) | The few settings every device shares |
 | [`plugins/chase/`](plugins/chase) | My own skills and hooks |
 | [`plugins/forks/`](plugins/forks) | Other people's skills I use, with source, license and version in [`UPSTREAMS.tsv`](UPSTREAMS.tsv) |
@@ -67,9 +67,11 @@ file in every project, and `install.sh` says so when a device doesn't have it.
 | `/forks:drive-screen` | Let Claude click through an app or console that has no command line ([source](https://github.com/coleam00/skills)) |
 | `/forks:grilling` | Question a plan in rounds until every decision is settled, before anything is built ([source](https://github.com/mattpocock/skills), by Matt Pocock) |
 | `/forks:unslop` | Find what makes a screen look AI-made, agree on a direction, then fix it ([source](https://github.com/heydamir/unslop), by Damir Sokolovsky, CC BY 4.0) |
+| `/forks:security-audit` | Review one change for security holes, or audit a whole repo ([source](https://github.com/cloudflare/security-audit-skill), by Cloudflare) |
 
 Claude can also start these by itself when a request fits. `unslop` has optional scripts that need Playwright, and ffmpeg
-for video. Nothing here installs either.
+for video. Nothing here installs either. `security-audit` needs Node. Reviewing one change takes one agent, and a full audit
+can take 50 or more, so it asks first. It also asks before its dependency check sends package names to public services.
 
 I don't keep a `commands/` folder: Claude Code has merged commands into skills, and a skill is still run with `/name`.
 

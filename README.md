@@ -65,6 +65,11 @@ file in every project, and `install.sh` says so when a device doesn't have it.
 |---|---|
 | `/chase:new-repo` | Give a repo my guards: no AI attribution, checks before a push, README kept current, squash-only PRs |
 | `/forks:drive-screen` | Let Claude click through an app or console that has no command line ([source](https://github.com/coleam00/skills)) |
+| `/forks:grilling` | Question a plan in rounds until every decision is settled, before anything is built ([source](https://github.com/mattpocock/skills), by Matt Pocock) |
+| `/forks:unslop` | Find what makes a screen look AI-made, agree on a direction, then fix it ([source](https://github.com/heydamir/unslop), by Damir Sokolovsky, CC BY 4.0) |
+
+Claude can also start these by itself when a request fits. `unslop` has optional scripts that need Playwright, and ffmpeg
+for video. Nothing here installs either.
 
 I don't keep a `commands/` folder: Claude Code has merged commands into skills, and a skill is still run with `/name`.
 

@@ -1,3 +1,5 @@
 local	repo	path	commit	license	why
 home/karpathy.md	multica-ai/andrej-karpathy-skills	CLAUDE.md	2c606141936f1eeef17fa3043a72095b4765b9c2	MIT (README only, no license file)	Short global rules that keep changes small and make Claude ask before guessing
 plugins/forks/skills/drive-screen	coleam00/skills	.claude/skills/drive-screen	502ed5557c482435bb732397a75de129950ab4cf	MIT License	Lets Claude click through consoles that have no command line; my Oracle guide uses it
+plugins/forks/skills/grilling	mattpocock/skills	skills/productivity/grilling	688f28b1fffc493a91d0d92f4a41ec1a8a853194	MIT License	Questions my plan before anything is built
+plugins/forks/skills/unslop	heydamir/unslop	skills/unslop	7b01aa91a3f0074dadc00d6d4b3d098ab12dcbfd	Attribution 4.0 International	Fixes screens that look AI-made

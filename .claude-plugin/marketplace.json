@@ -1,5 +1,5 @@
 {
-  "name": "chase-setup",
+  "name": "dev-setup",
   "description": "My Claude skills and hooks, shared by every device I use",
   "owner": { "name": "Chase Chipres" },
   "plugins": [

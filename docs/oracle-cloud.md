@@ -38,6 +38,8 @@ Chrome, then ask Claude to "use drive-screen to follow docs/oracle-cloud.md". Wh
 - **You hand over the mouse and keyboard** while it runs. Touching them breaks the run.
 - **You type every password and 2FA code yourself.** Claude stops at login pages.
 - **It asks before anything outward-facing or destructive** (creating a server, saving a policy, deleting DNS records).
+  Claude Code's auto mode also blocks some of these by itself, DNS changes for example. Switch it off with Shift+Tab and
+  approve each step, or do that step by hand.
 - **The terminal steps go over SSH instead,** which is faster and more reliable than driving a screen.
 
 ## 1. Oracle account and a $0 guarantee
@@ -149,7 +151,7 @@ In a terminal **inside the remote desktop** (so browser logins land in that Chro
 tmux new -s claude
 gh auth login --web --git-protocol https && gh auth setup-git
 git config --global user.name "Your Name" && git config --global user.email "you@example.com"
-git clone https://github.com/chasechipres/claude-setup && ./claude-setup/install.sh    # my global rules
+git clone https://github.com/chasechipres/dev-setup && ./dev-setup/install.sh    # my global rules
 claude                                     # then: /login
 ```
 

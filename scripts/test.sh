@@ -4,7 +4,7 @@ set -euo pipefail
 src=$(cd "$(dirname "$0")/.." && pwd)
 t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
 export HOME="$t/home" GIT_CONFIG_GLOBAL="$t/home/.gitconfig"; unset CLAUDE_CONFIG_DIR
-repo="$HOME/Personal Projects/claude-setup" # a space in the path, like on my PC
+repo="$HOME/Personal Projects/dev-setup" # a space in the path, like on my PC
 mkdir -p "$HOME/.claude" "$repo"; cp -R "$src/." "$repo/"
 ok() { echo "ok: $1"; }
 fail() { echo "FAILED: $1" >&2; exit 1; }
@@ -18,11 +18,14 @@ rc=0; "$repo/install.sh" --check > /dev/null || rc=$?
 ok "--check reports and changes nothing"
 
 "$repo/install.sh" > /dev/null
-[ "$(cat "$HOME/.claude/CLAUDE.md")" = '@~/Personal\ Projects/claude-setup/home/CLAUDE.md' ] || fail "import line: $(cat "$HOME/.claude/CLAUDE.md")"
+[ "$(cat "$HOME/.claude/CLAUDE.md")" = '@~/Personal\ Projects/dev-setup/home/CLAUDE.md' ] || fail "import line: $(cat "$HOME/.claude/CLAUDE.md")"
 grep -rqs "my old rules" "$HOME/.claude/backups" || fail "the old CLAUDE.md wasn't backed up"
 grep -q '"theme": "dark"' "$HOME/.claude/settings.json" && grep -q '"sessionUrl": false' "$HOME/.claude/settings.json" || fail "settings merge"
 ok "install keeps this device's settings and backs up what it replaces"
 
+missing=$("$repo/install.sh" --check || true)
+printf '%s\n' "$missing" | grep -q '^missing .*off-limits.md' || fail "--check should say the off-limits list is missing"
+mkdir -p "$HOME/.claude/rules"; echo "Never touch the old-project repo." > "$HOME/.claude/rules/off-limits.md"
 after=$("$repo/install.sh" --check) || fail "--check should pass after an install: $after"
 before=$(ls "$HOME/.claude/backups" | wc -l); "$repo/install.sh" > /dev/null
 [ "$(ls "$HOME/.claude/backups" | wc -l)" = "$before" ] || fail "a second install should change nothing"
@@ -33,7 +36,7 @@ try() { printf '%s' "$1" | sh "$guard" 2> /dev/null; }
 try '{"tool_input":{"command":"git commit -m \"Fix\n\nCo-Authored-By: Claude <noreply@anthropic.com>\""}}' && fail "guard let a co-author line through"
 try '{"tool_input":{"command":"gh pr create --body \"x https://claude.ai/code/session_1\""}}' && fail "guard let a session link through"
 try '{"tool_input":{"command":"git commit -m \"x\n\nCo-Authored-By: Bo <bo@example.com>\"","description":"Ask Claude AI"}}' || fail "guard blocked a human co-author"
-try '{"tool_input":{"command":"git commit -m \"Add claude-setup installer\""}}' || fail "guard blocked an ordinary commit"
+try '{"tool_input":{"command":"git commit -m \"Add dev-setup installer\""}}' || fail "guard blocked an ordinary commit"
 try '{"tool_input":{"command":"grep -rn Co-Authored-By: Claude ."}}' || fail "guard blocked a command that isn't a commit"
 ok "the attribution guard blocks only commits and PRs that carry it"
 

@@ -14,7 +14,7 @@ esac
 repo=$(cd "$(dirname "$0")" && pwd)
 native=$(cd "$repo" && { pwd -W 2>/dev/null || pwd; }) # C:/... in Git Bash, which programs outside it need
 conf="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
-backup="$conf/backups/claude-setup-$(date +%Y%m%d-%H%M%S)"
+backup="$conf/backups/dev-setup-$(date +%Y%m%d-%H%M%S)"
 differs=0
 
 say() { printf '%-10s %s\n' "$1" "$2"; }
@@ -77,13 +77,21 @@ with open(mine, "w", encoding="utf-8", newline="\n") as f:
 fi
 
 # 3. Remember where this clone is, for the plugin's session-start pull.
-if [ "$(git config --global claude-setup.dir || true)" = "$native" ]; then
+if [ "$(git config --global dev-setup.dir || true)" = "$native" ]; then
   say "ok" "git knows where this clone is"
 elif [ $check = 1 ]; then
   say "differs" "git doesn't know where this clone is"; differs=1
 else
-  git config --global claude-setup.dir "$native"
-  say "wrote" "git config --global claude-setup.dir"
+  git config --global dev-setup.dir "$native"
+  say "wrote" "git config --global dev-setup.dir"
+fi
+
+# 4. The repos Claude must never touch are listed on the device, because this repo names none of them.
+limits="$conf/rules/off-limits.md"
+if [ -s "$limits" ]; then
+  say "ok" "$limits lists the off-limits repos"
+else
+  say "missing" "$limits: list the repos Claude must never touch there, one line each"; differs=1
 fi
 
 if [ $check = 1 ]; then exit $differs; fi

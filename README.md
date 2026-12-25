@@ -1,6 +1,6 @@
-# claude-setup
+# dev-setup
 
-How I run Claude Code: my global rules, the skills I use, and the free server that keeps it running. One repo, so every
+My development setup: the rules and skills I give Claude Code, and the free cloud server it runs on. One repo, so every
 device I work from behaves the same, and so I have to write down why each rule exists.
 
 **Start with [DECISIONS.md](DECISIONS.md)** if you want the thinking rather than the files.
@@ -22,7 +22,6 @@ A project's own rules stay in that project, because that's where Claude reads th
 |---|---|
 | [fine-print](https://github.com/chasechipres/fine-print/blob/main/CLAUDE.md) | An agent that reports while tested code decides |
 | [whiteboard](https://github.com/chasechipres/whiteboard/blob/main/CLAUDE.md) | A coach that must hint and never solve |
-| [runway](https://github.com/chasechipres/runway/blob/main/CLAUDE.md) | What Claude may never see: tokens, account numbers, transactions |
 | [playlist-porter](https://github.com/chasechipres/playlist-porter/blob/main/CLAUDE.md) | Invariants: nothing is written until the user confirms |
 | [personal-website](https://github.com/chasechipres/personal-website/blob/main/CLAUDE.md) | Shipping to production through pull requests |
 
@@ -43,20 +42,22 @@ flowchart LR
 | Skills and hooks | yes | yes |
 | Global rules | yes, after `install.sh` | no: they read only each repo's own CLAUDE.md |
 
-**Once per account:** on claude.ai, Customize → Plugins → Add → Add marketplace, enter `chasechipres/claude-setup`, add
+**Once per account:** on claude.ai, Customize → Plugins → Add → Add marketplace, enter `chasechipres/dev-setup`, add
 `chase` and `forks`, and turn on **Sync automatically**.
 
 **Once per computer** (Git Bash on Windows):
 
 ```sh
-git clone https://github.com/chasechipres/claude-setup && ./claude-setup/install.sh
+git clone https://github.com/chasechipres/dev-setup && ./dev-setup/install.sh
 ```
 
 It turns `~/.claude/CLAUDE.md` into one line that imports `home/CLAUDE.md`, adds the shared settings, and backs up
 whatever it replaces. `./install.sh --check` says whether a device has drifted. After that a hook pulls this repo when a
 session starts, so a merged change is live from the next session.
 
-**What stays on each device:** logins, model, theme, permissions, session history, and anything that names a machine.
+**What stays on each device:** logins, model, theme, permissions, session history, and anything that names a machine. So
+does the list of repos Claude must never touch, in `~/.claude/rules/off-limits.md`, one line each. Claude Code loads that
+file in every project, and `install.sh` says so when a device doesn't have it.
 
 ## Skills
 

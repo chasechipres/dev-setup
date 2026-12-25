@@ -5,7 +5,8 @@ description: Set up a new or existing repo of mine with my standard guards - no 
 
 # Set up a repo my way
 
-The files to copy are in `templates/` next to this file. Never touch `ShallowBlue`.
+The files to copy are in `templates/` next to this file. Set up only a repo I name. If I say "all my repos",
+show me the list and wait for my yes: some are off-limits.
 
 1. **Look first.** If the repo has any of these files already, show the difference and keep what's specific to it.
 2. **Copy the guards:**

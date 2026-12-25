@@ -12,4 +12,4 @@ DECISIONS.md in my dev-setup repo.
   it, and leave them out of "all my repos". If that file is missing, say so, and change only repos I name.
 - **Change my setup in the dev-setup repo,** not in `~/.claude` on one device, or the devices drift apart.
 
-@karpathy.md
+@ponytail.md

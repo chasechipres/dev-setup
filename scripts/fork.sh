@@ -27,7 +27,7 @@ case "${1:-}" in
     cp -R "$tmp/$path/." "$dest/"
     lic=$(git -C "$tmp/src" ls-tree --name-only "$sha" | grep -iE '^(licen[sc]e|copying)' | head -1 || true)
     if [ -n "$lic" ]; then
-      git -C "$tmp/src" show "$sha:$lic" > "$dest/LICENSE"; terms=$(sed -n '/[^[:space:]]/{p;q;}' "$dest/LICENSE")
+      git -C "$tmp/src" show "$sha:$lic" > "$dest/LICENSE"; terms=$(sed -n '/[^[:space:]]/{s/^[[:space:]]*//;p;q;}' "$dest/LICENSE")
     else
       terms="none found"; echo "warning: $repo has no license file, so check you may publish a copy" >&2
     fi

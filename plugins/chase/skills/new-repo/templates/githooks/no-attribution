@@ -1,6 +1,6 @@
 #!/bin/sh
 # Refuse Claude or other AI attribution in a commit message, a PR's title and description, or a PR's commits.
-# Usage: no-attribution FILE [--pr]. The master copy is in claude-setup; change it there, then copy it to each repo.
+# Usage: no-attribution FILE [--pr]. The master copy is in dev-setup; change it there, then copy it to each repo.
 # Used by commit-msg (lines starting with # are git's comments and are skipped) and by the pr-text workflow with
 # --pr (every line is checked, since a PR description's headings start with #).
 ai='claude|anthropic|openai|chatgpt|copilot|gemini|codex'

@@ -4,3 +4,4 @@ plugins/forks/skills/drive-screen	coleam00/skills	.claude/skills/drive-screen	50
 plugins/forks/skills/grilling	mattpocock/skills	skills/productivity/grilling	688f28b1fffc493a91d0d92f4a41ec1a8a853194	MIT License	Questions my plan before anything is built
 plugins/forks/skills/unslop	heydamir/unslop	skills/unslop	7b01aa91a3f0074dadc00d6d4b3d098ab12dcbfd	Attribution 4.0 International	Fixes screens that look AI-made
 plugins/forks/skills/security-audit	cloudflare/security-audit-skill	skills/security-audit	ff8913ca900023b4b50b7d0db54fb9c321d7d29f	MIT License	Reviews a change or a repo for security holes
+plugins/forks/skills/impeccable	pbakaus/impeccable	.claude/skills/impeccable	baf94cc174f06237455ae511b7c0fff5ee38390f	Apache License 2.0	Designs, critiques and polishes screens

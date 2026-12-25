@@ -67,11 +67,17 @@ file in every project, and `install.sh` says so when a device doesn't have it.
 | `/forks:drive-screen` | Let Claude click through an app or console that has no command line ([source](https://github.com/coleam00/skills)) |
 | `/forks:grilling` | Question a plan in rounds until every decision is settled, before anything is built ([source](https://github.com/mattpocock/skills), by Matt Pocock) |
 | `/forks:unslop` | Find what makes a screen look AI-made, agree on a direction, then fix it ([source](https://github.com/heydamir/unslop), by Damir Sokolovsky, CC BY 4.0) |
+| `/forks:impeccable` | Design a screen, or critique, audit and polish one ([source](https://github.com/pbakaus/impeccable), by Paul Bakaus) |
 | `/forks:security-audit` | Review one change for security holes, or audit a whole repo ([source](https://github.com/cloudflare/security-audit-skill), by Cloudflare) |
 
 Claude can also start these by itself when a request fits. `unslop` has optional scripts that need Playwright, and ffmpeg
 for video. Nothing here installs either. `security-audit` needs Node. Reviewing one change takes one agent, and a full audit
 can take 50 or more, so it asks first. It also asks before its dependency check sends package names to public services.
+
+`impeccable` downloads its engine, a program of about 30 MB, from its GitHub releases to `~/.impeccable/` the first time it's
+used on a device, and checks it against a list in the skill's folder. The engine looks for updates once a day, and asks once
+before it uses its online design catalog or shares anonymous usage. I left out its hooks, which check every edit, so don't run
+`npx impeccable install`: it offers them again.
 
 I don't keep a `commands/` folder: Claude Code has merged commands into skills, and a skill is still run with `/name`.
 

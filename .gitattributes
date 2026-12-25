@@ -1,1 +1,3 @@
 * text=auto eol=lf
+# Windows misreads a .cmd file's jumps when its lines end in LF.
+*.cmd text eol=crlf

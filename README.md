@@ -52,8 +52,9 @@ git clone https://github.com/chasechipres/dev-setup && ./dev-setup/install.sh
 ```
 
 It turns `~/.claude/CLAUDE.md` into one line that imports `home/CLAUDE.md`, adds the shared settings, and backs up
-whatever it replaces. `./install.sh --check` says whether a device has drifted. After that a hook pulls this repo when a
-session starts, so a merged change is live from the next session.
+whatever it replaces. `./install.sh --check` says whether a device has drifted or its clone is behind. After that a hook
+pulls this repo when a session starts or is resumed, so a merged change is live from the next session. If the clone can't
+update, because it's on another branch, has uncommitted changes or its last pull failed, Claude is told when a session starts.
 
 **What stays on each device:** logins, model, theme, permissions, session history, and anything that names a machine. So
 does the list of repos Claude must never touch, in `~/.claude/rules/off-limits.md`, one line each. Claude Code loads that

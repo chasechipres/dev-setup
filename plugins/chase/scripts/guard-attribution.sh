@@ -8,13 +8,9 @@ case "$input" in
   *) exit 0 ;;
 esac
 check="$(dirname "$0")/../skills/new-repo/templates/githooks/no-attribution"
-tmp=$(mktemp) || exit 0
 # The hook's input is one line of JSON: put each line of the message, and each field, on a line of its own.
-printf '%s\n' "$input" | awk '{ gsub(/\\n|","/, "\n") } 1' > "$tmp"
-if ! sh "$check" "$tmp" --pr > /dev/null; then
-  rm -f "$tmp"
+if ! printf '%s\n' "$input" | awk '{ gsub(/\\n|","/, "\n") } 1' | sh "$check" - --pr > /dev/null; then
   echo "Blocked: this commit or PR text has AI attribution. Remove the Co-Authored-By line, session link or footer and run it again." >&2
   exit 2
 fi
-rm -f "$tmp"
 exit 0

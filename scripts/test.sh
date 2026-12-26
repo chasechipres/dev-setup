@@ -9,6 +9,13 @@ mkdir -p "$HOME/.claude" "$repo"; cp -R "$src/." "$repo/"
 ok() { echo "ok: $1"; }
 fail() { echo "FAILED: $1" >&2; exit 1; }
 
+# the clone gets an upstream of its own, so nothing here depends on GitHub or on the branch being tested
+git config --global user.name t; git config --global user.email t@example.com
+git config --global core.autocrlf false; rm -rf "$repo/.git"
+git -C "$repo" init -q -b main; git -C "$repo" add -A; git -C "$repo" -c core.hooksPath=/dev/null commit -qm one
+git clone -q --bare "$repo" "$t/up.git"; git clone -q "$t/up.git" "$t/other"
+git -C "$repo" remote add origin "$t/up.git"; git -C "$repo" fetch -q; git -C "$repo" branch -q -u origin/main
+
 echo "my old rules" > "$HOME/.claude/CLAUDE.md"
 printf '{"theme": "dark", "model": "x"}' > "$HOME/.claude/settings.json"
 
@@ -47,6 +54,7 @@ try '{"tool_input":{"command":"gh pr create --body \"x https://claude.ai/code/se
 try '{"tool_input":{"command":"git commit -m \"x\n\nCo-Authored-By: Bo <bo@example.com>\"","description":"Ask Claude AI"}}' || fail "guard blocked a human co-author"
 try '{"tool_input":{"command":"git commit -m \"Add dev-setup installer\""}}' || fail "guard blocked an ordinary commit"
 try '{"tool_input":{"command":"grep -rn Co-Authored-By: Claude ."}}' || fail "guard blocked a command that isn't a commit"
+(export TMPDIR="$t/none"; try '{"tool_input":{"command":"git commit -m \"x\n\nCo-Authored-By: Claude <noreply@anthropic.com>\""}}') && fail "guard let attribution through without a temp folder"
 ok "the attribution guard blocks only commits and PRs that carry it"
 
 # the git hooks and the PR check's footer script, in a repo of their own
@@ -99,16 +107,23 @@ echo 'exit 0' > "$work/.githooks/quick-checks"; g push -q origin main 2> /dev/nu
 g push -q origin main:gone && g push -q origin :gone || fail "pre-push refused to delete a branch"
 ok "the hooks refuse attribution and failed quick checks, and let the rest through"
 
-# session-start pull: one new commit upstream arrives; a dirty clone is left alone
-git config --global user.name t; git config --global user.email t@example.com
-git config --global core.autocrlf false; rm -rf "$repo/.git"
-git -C "$repo" init -q -b main; git -C "$repo" add -A; git -C "$repo" -c core.hooksPath=/dev/null commit -qm one
-git clone -q --bare "$repo" "$t/up.git"; git clone -q "$t/up.git" "$t/other"
-git -C "$repo" remote add origin "$t/up.git"; git -C "$repo" fetch -q; git -C "$repo" branch -q -u origin/main
+# session-start pull: one new commit upstream arrives; a dirty clone is left alone, and one that can't update says so
+pull() { sh "$repo/plugins/chase/scripts/pull-setup.sh"; }
+soon() { for _ in 1 2 3 4 5 6 7 8 9 10; do "$@" && return; sleep 1; done; return 1; }
+differs() { "$repo/install.sh" --check > "$t/out" && fail "--check passed: $1"; grep -q "^differs .*$1" "$t/out" || fail "--check: $(cat "$t/out")"; }
 echo new > "$t/other/new.txt"; git -C "$t/other" add new.txt; git -C "$t/other" -c core.hooksPath=/dev/null commit -qm two; git -C "$t/other" push -q
-echo x > "$repo/dirty.txt"; sh "$repo/plugins/chase/scripts/pull-setup.sh"; sleep 3
+differs "behind GitHub"
+echo x > "$repo/dirty.txt"; pull | grep -q "uncommitted changes" || fail "no word about a clone with work in progress"; sleep 3
 [ ! -e "$repo/new.txt" ] || fail "pulled into a clone with work in progress"
-rm "$repo/dirty.txt"; sh "$repo/plugins/chase/scripts/pull-setup.sh"
-for _ in 1 2 3 4 5 6 7 8 9 10; do [ -e "$repo/new.txt" ] && break; sleep 1; done
-[ -e "$repo/new.txt" ] || fail "the session-start pull didn't arrive"
-ok "a new session pulls updates, and leaves work in progress alone"
+differs "uncommitted changes"
+rm "$repo/dirty.txt"; git -C "$repo" switch -qc work
+pull | grep -q "on work, not main" || fail "no word about a clone on a branch"; differs "on work"
+git -C "$repo" switch -q main; mv "$t/up.git" "$t/up-aside"
+[ -z "$(pull)" ] || fail "a pull that hasn't failed yet was reported"
+soon test -s "$repo/.git/dev-setup-pull-failed" || fail "a failed pull left no trace"; differs "can't reach GitHub"
+mv "$t/up-aside" "$t/up.git"; pull | grep -q "failed its last pull" || fail "no word about a failed pull"
+soon test -e "$repo/new.txt" || fail "the session-start pull didn't arrive"
+soon test ! -e "$repo/.git/dev-setup-pull-failed" || fail "a good pull should clear the failure"
+[ -z "$(pull)" ] || fail "an up-to-date clone should say nothing"
+"$repo/install.sh" --check > /dev/null || fail "--check should pass on an up-to-date clone"
+ok "a new session pulls updates, leaves work in progress alone, and says when the rules may be old"

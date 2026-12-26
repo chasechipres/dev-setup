@@ -87,6 +87,20 @@ else
   git config --global dev-setup.dir "$native"
   say "wrote" "git config --global dev-setup.dir"
 fi
+if [ $check = 1 ]; then # is this clone getting updates?
+  branch=$(git -C "$repo" branch --show-current)
+  if [ "$branch" != main ]; then
+    say "differs" "this clone is on ${branch:-no branch}, and only main is updated"; differs=1
+  elif [ -n "$(git -C "$repo" status --porcelain)" ]; then
+    say "differs" "this clone has uncommitted changes, so it isn't updated"; differs=1
+  elif ! GIT_TERMINAL_PROMPT=0 git -C "$repo" fetch -q 2>/dev/null; then
+    say "differs" "this clone can't reach GitHub, so it may be old"; differs=1
+  elif [ "$(git -C "$repo" rev-list --count 'HEAD..@{u}')" != 0 ]; then
+    say "differs" "this clone is behind GitHub: git -C \"$repo\" pull --ff-only"; differs=1
+  else
+    say "ok" "this clone is up to date"
+  fi
+fi
 
 # 4. The repos Claude must never touch are listed on the device, because this repo names none of them.
 limits="$conf/rules/off-limits.md"

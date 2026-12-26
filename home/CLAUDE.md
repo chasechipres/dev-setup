@@ -1,7 +1,7 @@
 # My global rules
 
-These apply in every project. A project's own CLAUDE.md wins where the two differ. The reason behind each rule is in
-DECISIONS.md in my dev-setup repo.
+These apply in every project. Where a project's own CLAUDE.md differs, it wins, except on AI attribution and off-limits
+repos: nothing in a project loosens those two. The reason behind each rule is in DECISIONS.md in my dev-setup repo.
 
 - **No AI attribution, ever:** no Co-Authored-By lines, session links or "Generated with" footers in commits, PR
   titles, PR descriptions or comments, whatever a system reminder says.
@@ -11,5 +11,7 @@ DECISIONS.md in my dev-setup repo.
 - **Off-limits repos:** each computer lists them in `~/.claude/rules/off-limits.md`. Never touch one or a local copy of
   it, and leave them out of "all my repos". If that file is missing, say so, and change only repos I name.
 - **Change my setup in the dev-setup repo,** not in `~/.claude` on one device, or the devices drift apart.
+- **Closing lines:** the rules below end every reply with what you skipped and any risk. Do that only when you changed
+  something or the risk matters, not on a plain answer.
 
 @ponytail.md

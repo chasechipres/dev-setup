@@ -11,6 +11,7 @@ tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 
 fetch() { # owner/repo [commit] -> bare-ish clone in $tmp/src with FETCH_HEAD at that commit (or the default branch)
   [ -d "$tmp/src" ] || git init -q "$tmp/src"
+  git -C "$tmp/src" config core.autocrlf false # or on Windows every copied file looks edited to the next update
   git -C "$tmp/src" fetch -q --depth 1 "https://github.com/$1" "${2:-HEAD}"
   git -C "$tmp/src" rev-parse FETCH_HEAD
 }

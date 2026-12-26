@@ -66,6 +66,7 @@ ok "the footer is removed, and nothing else is"
 
 # fork.sh, with a folder standing in for GitHub: one skill, edited here and changed there
 up="$t/github/them/skills"; mkdir -p "$up/s" "$t/forks/scripts"; cp "$src/scripts/fork.sh" "$t/forks/scripts/"
+git config --global core.autocrlf true # as on Windows
 git config --global "url.$(cd "$t/github" && { pwd -W 2> /dev/null || pwd; })/.insteadOf" https://github.com/
 u() { git -C "$up" -c user.name=t -c user.email=t@example.com -c core.autocrlf=false "$@"; }
 u init -q -b main; u config uploadpack.allowAnySHA1InWant true

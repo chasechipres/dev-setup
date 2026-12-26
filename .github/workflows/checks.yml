@@ -12,8 +12,16 @@ jobs:
   private:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # gitleaks reads every commit
       - run: bash scripts/check-private.sh
+      - name: Look for keys and tokens
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y gitleaks
+          gitleaks detect --redact --no-banner
+      - name: Lint my shell scripts and hooks
+        run: git ls-files '*.sh' '*githooks/*' ':!plugins/forks' | xargs shellcheck -S warning
 
   install:
     # Linux is my server and Windows is my PC. No Mac here: my other repos often waited with no free Mac runner.
@@ -26,5 +34,5 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: bash scripts/test.sh

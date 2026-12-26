@@ -127,6 +127,26 @@ sudo reboot
 prefix (which has no terminal). The `~/.ssh/oracle.key` paths here are for macOS, Linux and bash; in Windows
 PowerShell write `$HOME\.ssh\oracle.key`.
 
+**Check that SSH still takes keys only.** `ubuntu` has a password now, and SSH is open to the internet. Both lines must say
+`no`:
+
+```sh
+sudo sshd -T | grep -E '^(passwordauthentication|kbdinteractiveauthentication) '
+```
+
+If one says `yes`, run this and check again. The `10-` makes it win over the image's own files, since sshd keeps the first
+value it reads:
+
+```sh
+printf 'PasswordAuthentication no\nKbdInteractiveAuthentication no\n' | sudo tee /etc/ssh/sshd_config.d/10-keys-only.conf
+sudo systemctl reload ssh
+```
+
+**Where the tools come from:** two of those lines run an installer straight from its maker over HTTPS. To read one first, run it
+with `| less` in place of `| sh` or `| bash`. Claude's installer checks what it downloads against a published checksum and
+updates itself. Claude also has a [signed apt repository](https://code.claude.com/docs/en/setup), which you'd update by hand.
+Chrome's package and Tailscale's script (step 6) each add their maker's signed one.
+
 **Why a desktop:** Claude's `/login` and most MCP logins open a browser. A remote desktop gives the server a real
 Chrome to finish those logins in, and it keeps running after you disconnect. Nothing else needs it.
 
@@ -169,7 +189,25 @@ A project that runs here adds its own steps. fine-print's are in its
 | Check on it from anywhere (even a phone SSH app) | `ssh -i ~/.ssh/oracle.key ubuntu@<public IP>`, then `tmux attach -t claude`; detach with **Ctrl+B, D** (never type `exit` there) |
 | Log in to something again | the remote desktop, through the tunnel (or in a browser with [step 6](#6-optional-the-desktop-in-any-browser)) |
 | Leave the remote desktop | close its window; **don't log out**, which closes Chrome and any login waiting in it |
-| After a reboot (yours or Oracle maintenance) | SSH in → `tmux new -s claude` → start `claude` in the project's folder again |
+| After a reboot (yours or Oracle maintenance) | nothing, with the [line below](#start-again-after-a-reboot); otherwise SSH in → `tmux new -s claude` → `claude --continue` in the project's folder |
+| Update it, about once a month | `sudo apt update && sudo apt full-upgrade`, then reboot if `/var/run/reboot-required` exists |
+
+Ubuntu installs its own security updates every day; `apt-config dump APT::Periodic::Unattended-Upgrade` should end in `"1"`.
+The monthly update is for the rest: Chrome, Tailscale, and a new kernel, which needs the reboot.
+
+### Start again after a reboot
+
+Scheduled work lives inside the Claude session, so it stops when the server restarts. Run `crontab -e` and add this line, with
+your project's folder:
+
+```
+@reboot sleep 30; tmux new-session -d -s claude -c "$HOME/my-project" 'bash -lc "claude --continue; exec bash"'
+```
+
+`--continue` reopens the last conversation in that folder, with the tasks it scheduled. Runs missed while the server was off
+aren't made up, and a repeating task ends 30 days after it was made. To check it, reboot, then `tmux attach -t claude`. If a
+login expired, it waits there for you. A project with its own way to start keeps that:
+[fine-print's](https://github.com/chasechipres/fine-print/blob/main/docs/cloud.md#day-to-day) still needs you after a reboot.
 
 ## 6. Optional: the desktop in any browser
 
@@ -216,16 +254,17 @@ reachable over HTTPS from your devices only. No port opens to the internet: the 
    `~/guacamole/home/guacamole.properties` holds two lines, `guacd-hostname: 127.0.0.1` and `guacd-port: 4822`.
 4. **Set the web login** with `~/guacamole/set-password.sh` (`chmod +x` it, then run it yourself in a terminal).
    It stores only a SHA-256 hash of the password, and the desktop connection stores no password: xrdp asks for
-   the `ubuntu` one.
+   the `ubuntu` one. That hash is quick to guess against if the file ever leaks, and Guacamole's file takes nothing
+   stronger, so let a password manager make this password and use it nowhere else.
 
    ```sh
    #!/bin/sh
    set -e
    cd "$(dirname "$0")"
    printf "Guacamole username: "; read -r user
-   stty -echo; printf "Guacamole password (12+ chars): "; read -r pw; printf "\nAgain: "; read -r pw2; stty echo; echo
+   stty -echo; printf "Guacamole password (16+ chars): "; read -r pw; printf "\nAgain: "; read -r pw2; stty echo; echo
    [ "$pw" = "$pw2" ] || { echo "passwords differ"; exit 1; }
-   [ ${#pw} -ge 12 ] || { echo "use at least 12 characters"; exit 1; }
+   [ ${#pw} -ge 16 ] || { echo "use at least 16 characters"; exit 1; }
    hash=$(printf %s "$pw" | sha256sum | cut -d' ' -f1)
    umask 077
    cat > home/user-mapping.xml <<XML
@@ -261,6 +300,15 @@ reachable over HTTPS from your devices only. No port opens to the internet: the 
 
    Both containers restart on their own after a reboot and use about 0.3 GB of memory. `tailscale serve status`
    shows the address, `https://claude-box.<your-tailnet>.ts.net/`.
+
+   **Check that it's private.** Guacamole and xrdp listen on every interface, and two firewalls keep them in: Oracle's
+   security list and Ubuntu's own rules, which allow only SSH. From a computer that isn't on your tailnet, both of these
+   must time out or be refused:
+
+   ```sh
+   curl -m 5 http://<public IP>:8080
+   curl -m 5 telnet://<public IP>:3389
+   ```
 6. **On each device** (Windows, Mac, phone), install Tailscale and sign in with the same account, open that
    address, log in, click **claude-box desktop**, and log in to xrdp as `ubuntu`.
 
@@ -284,8 +332,9 @@ in Cloudflare and change the nameservers at your registrar) and a static page.
 
    ```sh
    sudo apt install -y nginx certbot python3-certbot-nginx iptables-persistent
-   sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 80 -j ACCEPT
-   sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 443 -j ACCEPT
+   n=$(sudo iptables -L INPUT -n --line-numbers | awk '$2 == "REJECT" { print $1; exit }')   # the rule that blocks the rest
+   sudo iptables -I INPUT "${n:-1}" -m state --state NEW -p tcp -m multiport --dports 80,443 -j ACCEPT
+   sudo iptables -L INPUT -n --line-numbers      # the new line must be above REJECT
    sudo netfilter-persistent save
    ```
 

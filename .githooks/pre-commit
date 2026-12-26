@@ -4,4 +4,6 @@ bash scripts/check-private.sh || exit 1
 if command -v gitleaks >/dev/null 2>&1; then
   if gitleaks git --help >/dev/null 2>&1; then gitleaks git --pre-commit --staged --redact --no-banner
   else gitleaks protect --staged --redact --no-banner; fi || { echo "gitleaks: possible secret staged, commit blocked"; exit 1; }
+else
+  echo "gitleaks isn't installed, so only CI will look for keys in this commit" >&2
 fi

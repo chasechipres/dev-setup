@@ -37,6 +37,7 @@ case "${1:-}" in
     changed=0
     while IFS=$'\t' read -r dest repo path sha _; do
       [ "$dest" != local ] || continue
+      if grep -rlE '^(<<<<<<< mine|>>>>>>> source)' "$dest"; then changed=1; echo "conflict $dest: resolve the files above"; fi
       rm -rf "$tmp/src"; new=$(fetch "$repo"); fetch "$repo" "$sha" >/dev/null
       if git -C "$tmp/src" diff --quiet "$sha" "$new" -- "$path"; then echo "current  $dest"
       else changed=1; echo "changed  $dest"; git -C "$tmp/src" diff --stat "$sha" "$new" -- "$path"; fi
@@ -53,14 +54,17 @@ case "${1:-}" in
       git -C "$tmp/src" show "$sha:$f" > "$tmp/old" 2>/dev/null || : > "$tmp/old"
       git -C "$tmp/src" show "$new:$f" > "$tmp/new" 2>/dev/null || rm -f "$tmp/new"
       if [ ! -e "$tmp/new" ]; then
-        if [ -e "$mine" ] && cmp -s "$mine" "$tmp/old"; then rm "$mine"; echo "removed  $mine"; fi
+        if [ -e "$mine" ] && cmp -s "$mine" "$tmp/old"; then rm "$mine"; echo "removed  $mine"
+        elif [ -e "$mine" ]; then echo "kept     $mine: gone from the source, but it has my edits"; fi
       elif [ ! -e "$mine" ] || cmp -s "$mine" "$tmp/old"; then
         mkdir -p "$(dirname "$mine")"; cat "$tmp/new" > "$mine"
       else
         git merge-file -q -L mine -L before -L source "$mine" "$tmp/old" "$tmp/new" || { conflicts=1; echo "conflict $mine"; }
       fi
     done < <({ files "$sha" "$path"; files "$new" "$path"; } | sort -u)
+    # Recorded even with conflicts: the files now hold the new version, so merging from the old one again would repeat them.
     awk -F'\t' -v OFS='\t' -v d="$dest" -v n="$new" '$1 == d { $4 = n } 1' "$list" > "$tmp/list" && cat "$tmp/list" > "$list"
+    [ $conflicts = 0 ] || echo "resolve the conflicts above before you commit; check lists any that are left"
     echo "updated $dest to ${new:0:12}; read git diff before you commit"
     exit $conflicts ;;
   *) sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2088 # the ~ in an import line is for Claude Code to expand, not the shell
 # Point this device's ~/.claude at this repo. Safe to run again. On Windows, run it in Git Bash.
 #   ./install.sh           set up or repair this device (anything replaced is backed up first)
 #   ./install.sh --check   only report what differs; changes nothing, exits 1 if something does
@@ -16,6 +17,7 @@ native=$(cd "$repo" && { pwd -W 2>/dev/null || pwd; }) # C:/... in Git Bash, whi
 conf="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 backup="$conf/backups/dev-setup-$(date +%Y%m%d-%H%M%S)"
 differs=0
+unfinished=0
 
 say() { printf '%-10s %s\n' "$1" "$2"; }
 save() { if [ -e "$1" ]; then mkdir -p "$backup" && cp -p "$1" "$backup/" && say "backed up" "$backup/$(basename "$1")"; fi; }
@@ -46,7 +48,7 @@ for c in python3 python "uv run --no-project python"; do
 done
 settings="$conf/settings.json"
 if [ ${#py[@]} -eq 0 ]; then
-  say "skipped" "settings: no Python found, so add the keys in home/settings.json to $settings by hand"; differs=1
+  say "skipped" "settings: no Python found, so add the keys in home/settings.json to $settings by hand"; differs=1; unfinished=1
 else
   merge='
 import json, os, sys
@@ -95,5 +97,6 @@ else
 fi
 
 if [ $check = 1 ]; then exit $differs; fi
-git -C "$repo" config core.hooksPath .githooks 2>/dev/null || true
+git -C "$repo" config core.hooksPath .githooks || { say "skipped" "this clone's git hooks: git couldn't turn them on"; unfinished=1; }
+if [ $unfinished = 1 ]; then echo "Not finished: fix what's skipped above and run this again." >&2; exit 1; fi
 echo "Done. New Claude Code sessions on this device use these rules."

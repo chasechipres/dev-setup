@@ -93,9 +93,10 @@ An update keeps my edits and lands as a diff I read first, because a skill is in
 
 ## Changing it
 
-Branch, pull request, squash merge. `scripts/test.sh` runs the installer and hooks in a throwaway home folder, and CI
-runs it on Linux and Windows. `scripts/check-private.sh` and gitleaks keep addresses, account ids and keys out. This repo
-uses the attribution hooks and check it hands to the others; `install.sh` turns the hooks on, and in a clone without it,
+Branch, pull request, squash merge. `scripts/test.sh` runs the installer, hooks and `fork.sh` in a throwaway home folder,
+and CI runs it on Linux and Windows. `scripts/check-private.sh` keeps addresses and account ids out, and gitleaks keeps
+keys out. Both run in CI, and before each commit where gitleaks is installed. CI runs shellcheck too. This repo uses the
+attribution hooks and check it hands to the others; `install.sh` turns the hooks on, and in a clone without it,
 `git config core.hooksPath .githooks` does.
 
 My own files are [MIT licensed](LICENSE). Copied files keep their authors' licenses.

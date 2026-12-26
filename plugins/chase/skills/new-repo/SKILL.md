@@ -27,5 +27,19 @@ show me the list and wait for my yes: some are off-limits.
    - A workflow for trying something out starts by hand or from a PR label, never on every push. No macOS runners.
 7. **GitHub settings, once the repo exists there.** Creating a repo, or making one public, waits for my yes.
    - `gh api -X PATCH repos/{owner}/{repo} -F delete_branch_on_merge=true -F allow_squash_merge=true -F allow_merge_commit=false -F allow_rebase_merge=false`
-   - Protect `main`: pull request required, with `no-attribution` as a required check.
+   - Protect `main`: pull request required, with `no-attribution` as a required check. Add the repo's other pull request
+     checks to the list the same way, by job name. On a private repo this needs a paid plan, so skip it there and say so.
+
+     ```sh
+     gh api -X POST repos/{owner}/{repo}/rulesets --input - <<'JSON'
+     {"name": "Protect main", "target": "branch", "enforcement": "active",
+      "conditions": {"ref_name": {"include": ["~DEFAULT_BRANCH"], "exclude": []}},
+      "rules": [{"type": "deletion"}, {"type": "non_fast_forward"},
+       {"type": "pull_request", "parameters": {"required_approving_review_count": 0, "dismiss_stale_reviews_on_push": false,
+        "require_code_owner_review": false, "require_last_push_approval": false,
+        "required_review_thread_resolution": false, "allowed_merge_methods": ["squash"]}},
+       {"type": "required_status_checks", "parameters": {"strict_required_status_checks_policy": false,
+        "required_status_checks": [{"context": "no-attribution"}]}}]}
+     JSON
+     ```
 8. **Report** what was added, what was already there, and anything only I can do.

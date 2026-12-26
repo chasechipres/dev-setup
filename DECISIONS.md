@@ -3,6 +3,17 @@
 Newest first. Each entry is what happened, what I decided and what it costs me. If an entry stops being true, I change
 the rule and say so here instead of deleting the entry.
 
+## Two rules no project can loosen, and old rules speak up (December 2026)
+
+**What happened:** an audit of this repo found that "a project's own CLAUDE.md wins" also covered AI attribution and the
+off-limits repos, and that a device whose clone had stopped updating kept its old rules without a word.
+
+**Decided:** those two rules hold everywhere, and a project can still change the rest. The session-start hook tells Claude when
+the clone can't update. Ponytail's closing lines are now only for replies that changed something, as a rule of mine, so its
+file stays an unedited copy.
+
+**Cost:** a session started while I'm editing this repo on a branch hears that its rules may be old.
+
 ## Ponytail replaces the Karpathy guidelines (December 2026)
 
 **What happened:** I found Ponytail in a video about Claude skills. It covers the same ground as the guidelines I started

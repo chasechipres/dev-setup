@@ -11,9 +11,6 @@ repos: nothing in a project loosens those two. The reason behind each rule is in
 - **Off-limits repos:** each computer lists them in `~/.claude/rules/off-limits.md`. Never touch one or a local copy of
   it, and leave them out of "all my repos". If that file is missing, say so, and change only repos I name.
 - **Change my setup in the dev-setup repo,** not in `~/.claude` on one device, or the devices drift apart.
-- **Show your design choices.** While you build something people see, keep a list of the look, layout and wording choices I
-  hadn't settled. End your report with it: each choice, the other options you considered, and why you picked this one.
-  Keep it to what people would notice, and don't make up options you never weighed.
 - **Closing lines:** the rules below end every reply with what you skipped and any risk. Do that only when you changed
   something or the risk matters, not on a plain answer.
 

@@ -220,6 +220,11 @@ cp ~/dev-setup/server/sessions.conf ~/.config/    # mine: change it to your fold
 
 - **A chat** goes on with the last conversation in its folder, with the one-off tasks still to come and the repeating ones it had.
   Tasks missed while the server was off aren't made up, and a repeating task ends 30 days after it was made.
+- **A chat for the home folder,** like `repos`, runs in a folder of its own, `~/sessions/repos`. Claude
+  [never saves a yes](https://code.claude.com/docs/en/security#additional-safeguards) to "Trust this folder?" for the home folder,
+  so there it would wait for you after every restart. It still pulls every repo in the home folder, works on them, and keeps the
+  notes Claude made there. The cost: Claude's auto mode checks each edit outside `~/sessions/repos` first, where it let one in the
+  home folder through.
 - **Every start pulls first.** A chat updates the repo in its folder, or the repos inside it, up to three folders down. It skips and
   names any with uncommitted work or work that isn't on GitHub, and leaves another session's folder alone. If a pull fails, it says
   so and Claude still starts.
@@ -242,9 +247,13 @@ ssh -t -i ~/.ssh/oracle.key ubuntu@<public IP> "~/.local/bin/sessions restart fp
 With Tailscale from [step 6](#6-optional-the-desktop-in-any-browser), use `claude-box` in place of the public IP. To look inside
 afterwards, put `"tmux attach -t repos"` at the end instead.
 
-Claude asks before it trusts a new folder, so open each session once (`tmux attach -t repos`) and answer. If a login expired,
-it waits there for you too. `sessions` doesn't add a repo named in `~/.claude/rules/off-limits.md`, and refuses a second session in
+Claude asks before it trusts a new folder, so open each session once (`tmux attach -t repos`) and answer. If a login expired, or
+Claude asks whether to resume a long conversation after a long break, it waits there for you too. `sessions` doesn't add a repo named in `~/.claude/rules/off-limits.md`, and refuses a second session in
 one folder.
+
+**To move a chat that used to run in the home folder,** with its conversation: in its window, type `/cd ~/sessions/repos` (make the
+folder first), choose **Yes, move here**, then restart it. Without the `/cd` it starts a new conversation, and the old one stays
+under the home folder.
 
 **To undo it:** `crontab -l | grep -v 'sessions up' | crontab -`, stop the sessions, and remove the two files.
 

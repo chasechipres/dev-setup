@@ -19,7 +19,12 @@ self=$(realpath "$0")
 t() { tmux -L "$socket" "$@"; }
 die() { echo "sessions: $*" >&2; exit 1; }
 row() { awk -v n="$1" '$1==n {print; exit}' "$conf"; }
-load() { read -r name kind folder model <<< "$(row "$1")"; [ -n "$name" ] || die "no session called $1 (see: sessions)"; folder=${folder/#\~/$HOME}; }
+load() {
+  read -r name kind folder model <<< "$(row "$1")"; [ -n "$name" ] || die "no session called $1 (see: sessions)"; folder=${folder/#\~/$HOME}
+  # Claude never saves a yes to its trust question for the home folder. So a chat for ~ runs in a folder of its own, and asks once.
+  place=$folder
+  if [ "$kind" = chat ] && [ "$(realpath "$folder")" = "$(realpath "$HOME")" ]; then place=$HOME/sessions/$name; fi
+}
 has() { t has-session -t "=$1" 2>/dev/null; }
 pane() { t list-panes -t "=$1" -F '#{pane_pid}' 2>/dev/null | head -1; }
 # Claude is the window's own child, or one step further down for a phone session.
@@ -67,7 +72,7 @@ start() {
   [ -d "$folder" ] || die "$folder doesn't exist"
   # Two sessions in one folder would reopen the same conversation, and two bots would do each run twice.
   for p in $(pgrep -u "$(id -u)" -x claude); do
-    [ "$(readlink "/proc/$p/cwd")" = "$(realpath "$folder")" ] && die "Claude is already running in $folder (process $p)"
+    [ "$(readlink "/proc/$p/cwd")" = "$(realpath -m "$place")" ] && die "Claude is already running in $place (process $p)"
   done
   local wrap=()
   if [ "$kind" != bot ]; then   # the bot's own start command pulls
@@ -80,7 +85,7 @@ start() {
 
 # Runs inside the session's own tmux window.
 run() {
-  load "$1"; cd "$folder" || exit 1
+  load "$1"; [ "$place" = "$folder" ] || mkdir -p "$place"; cd "$place" || exit 1
   case $kind in
     bot)   # fine-print's own start command, from its README. A fresh session has no schedule, so it adds each run once.
       claude update; git pull --ff-only; uv sync; uv run fp sync --pull
@@ -88,8 +93,9 @@ run() {
     phone) # Remote Control stops after a long network outage, so it's started again.
       while :; do "$claude" remote-control --spawn worktree --capacity 2 --no-create-session-in-dir; sleep 60; done;;
     chat)  # Go on with the folder's last conversation, if it has one.
-      last=$(ls "$HOME/.claude/projects/${folder//[^A-Za-z0-9]/-}"/*.jsonl 2>/dev/null | head -1)
-      exec "$claude" ${last:+--continue} ${model:+--model "$model"} --permission-mode auto --name "$(title "$name")";;
+      last=$(ls "$HOME/.claude/projects/${place//[^A-Za-z0-9]/-}"/*.jsonl 2>/dev/null | head -1)
+      notes=(); [ "$place" = "$folder" ] || notes=(--settings "{\"autoMemoryDirectory\":\"$HOME/.claude/projects/${HOME//[^A-Za-z0-9]/-}/memory\"}")   # the notes Claude kept for ~
+      exec "$claude" ${last:+--continue} "${notes[@]}" ${model:+--model "$model"} --permission-mode auto --name "$(title "$name")";;
     *) echo "unknown kind $kind in $conf"; exit 1;;
   esac
 }

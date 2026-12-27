@@ -54,4 +54,19 @@ ok "repos gets its name on a new conversation" 'named repos | grep -qxF -- "[--m
 mkdir -p "$talks"; touch "$talks/x.jsonl"
 ok "repos gets its name when it goes on with the last one" 'named repos | grep -qxF -- "[--continue][--model][claude-opus-5-6][--permission-mode][auto][--name][claude-box on oracle vm]"'
 rm -r "$talks"
+# A chat for the home folder runs one folder of its own down, with a stand-in home. A chat anywhere else is checked above.
+printf '#!/bin/sh\nprintf "[%%s]" "$PWD" "$@" >> %s/named\necho >> %s/named\n' "$T" "$T" > "$T/once"
+printf 'repos chat ~ claude-opus-5-6\n' > "$T/conf2"; H=$T/home; slug=$(sed 's/[^A-Za-z0-9]/-/g' <<< "$H")
+mkdir -p "$H/.claude/projects/$slug"; touch "$H/.claude/projects/$slug/x.jsonl"
+home() { HOME=$H named repos; }
+notes="[--settings][{\"autoMemoryDirectory\":\"$H/.claude/projects/$slug/memory\"}]"
+# shellcheck disable=SC2034 # ok reads this inside its quotes
+rest="${notes}[--model][claude-opus-5-6][--permission-mode][auto][--name][claude-box on oracle vm]"
+ok "a chat for the home folder runs in its own folder, with the home folder's notes" 'home | grep -qxF -- "[$H/sessions/repos]$rest"'
+mkdir -p "$H/.claude/projects/$slug-sessions-repos"; touch "$H/.claude/projects/$slug-sessions-repos/x.jsonl"
+ok "and goes on with the conversation moved there" 'home | grep -qxF -- "[$H/sessions/repos][--continue]$rest"'
+mkdir -p "$H/.claude/rules" "$H/code"; echo ShallowBlue > "$H/.claude/rules/off-limits.md"; g clone -q "$T/up/clean.git" "$H/code/clean"; g -C "$H/code/clean" reset -q --hard "$old"
+# shellcheck disable=SC2034 # ok reads this inside its quotes
+out=$(HOME=$H SESSIONS_CONF=$T/conf2 SESSIONS_CLAUDE=$T/once s start repos)
+ok "and still pulls the repos in the home folder" '[ "$(g -C "$H/code/clean" rev-parse HEAD)" = "$new" ] && grep -q "up to date: .*/code/clean" <<< "$out"'
 echo "$fails failed"; [ $fails = 0 ]

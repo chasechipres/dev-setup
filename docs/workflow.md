@@ -132,6 +132,9 @@ flowchart TD
 | A session is stuck | Look at it over SSH first, then restart that one |
 | Monthly updates | Update and reboot the server. Both sessions should come back by themselves; I haven't tested that with a real reboot yet |
 
+`repos` starts without a question, because it runs in a folder I told Claude to trust once. After a long break Claude can still ask
+whether to resume a long conversation, and it waits for me there.
+
 A restart pulls first, so Claude starts on current code, and it names any repo it had to skip. It also sets the session's name in
 the Claude app. Only a person at a terminal can stop the bot. The exact commands are in [the server guide](oracle-cloud.md#keep-several-sessions-running).
 

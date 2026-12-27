@@ -3,6 +3,18 @@
 Newest first. Each entry is what happened, what I decided and what it costs me. If an entry stops being true, I change
 the rule and say so here instead of deleting the entry.
 
+## Claude recaps the design choices it made (December 2026)
+
+**What happened:** a screen takes many small choices that my request never mentions, and nothing made Claude say which ones it
+had settled. I saw [a prompt from Thariq](https://x.com/trq212/status/2136923689232855137) that has it keep a list while it
+works, and hand it over at the end with the other options it considered.
+
+**Decided:** it's a skill, [`design-recap`](plugins/chase/skills/design-recap), and the recap comes with the question to merge,
+where I can still say no. A skill reaches cloud sessions too, so no project needs its own copy.
+
+**Cost:** Claude decides when a skill fits, so it can miss one where a rule in every project would not. And the reasons are its
+own account of what it did, so the screen still gets a look.
+
 ## Two rules no project can loosen, and old rules speak up (December 2026)
 
 **What happened:** an audit of this repo found that "a project's own CLAUDE.md wins" also covered AI attribution and the

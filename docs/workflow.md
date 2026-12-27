@@ -15,7 +15,7 @@ is what each piece is for, when I use it, and what happens in between. How to se
 | [Claude Duet](https://claude.com/product/claude-duet) | The one place I ask for things. Each project has its own channel, so its history and decisions stay together | Nearly always, from my phone or a computer |
 | Cloud helpers | Claude sessions that Duet starts, one per task. Each works on a fresh copy of the repo and opens a pull request | Every code change, unless I say otherwise |
 | [Free Oracle server](oracle-cloud.md) | A computer that never sleeps, with my logins on it | For what has to stay on, or needs those logins |
-| `repos`, a session on the server | All my repo and GitHub work that a cloud helper isn't allowed to do | Repo settings, stuck merges, old branches, the server itself |
+| `repos`, a session on the server | Repo and GitHub work that a cloud helper can't do | Repo settings, stuck merges, old branches, the server itself |
 | `fp`, a session on the server | Runs [fine-print](https://github.com/chasechipres/fine-print), my paper-trading bot | It runs by itself. I don't make code changes there |
 | [`sessions`](../server/sessions) | One command that lists, starts, stops and restarts those two | After a change they have to load, or when one is stuck |
 | [Remote Control](https://code.claude.com/docs/en/remote-control) | Opens a session on the server from the Claude app | To talk to `repos` or `fp` myself |
@@ -23,7 +23,7 @@ is what each piece is for, when I use it, and what happens in between. How to se
 | SSH | A terminal on the server, with a key and never a password | To restart a session |
 | Browser desktop | The server's screen in a browser tab, through [Guacamole](https://guacamole.apache.org/) | When something on the server needs a sign-in |
 | GitHub | Where every change is reviewed, checked and kept | I read the pull request and say merge |
-| This repo | My rules, skills and guards, the same everywhere | When I want Claude to work differently from now on |
+| This repo | My rules, skills and guards, shared by every device I use | When I want Claude to work differently from now on |
 
 ## Where a piece of work goes
 
@@ -73,11 +73,11 @@ fine-print trades on paper: real prices, no real money. Its session stays open o
 
 ```mermaid
 flowchart TD
-    PUB[("public repo<br/>code and rules")] -->|"pull before every run"| N
+    PUB[("public repo<br/>code and rules")] -->|"pull before every run"| FP
     subgraph FP["fp, always open on the server"]
         N["Morning<br/>find and read company news"] --> T["Afternoon<br/>decide, then paper trades"]
         T --> E["After the close<br/>record the day"]
-        E -->|"schedule the next trading day"| N
+        E -->|"set up<br/>the next day"| N
     end
     FP -->|"save records"| PR[("private repo")]
 ```

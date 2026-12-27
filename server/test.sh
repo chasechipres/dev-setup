@@ -1,0 +1,31 @@
+#!/bin/bash
+# Checks `sessions` with stand-ins for claude, on its own tmux socket. Touches no real session.
+set -u; here=$(dirname "$(realpath "$0")"); T=$(mktemp -d "$HOME/sessions-test.XXXX"); fails=0
+export SESSIONS_CONF=$T/conf SESSIONS_SOCKET=sessions-test SESSIONS_CLAUDE=$T/claude SESSIONS_PAUSE=0
+unset TMUX TMUX_PANE
+s() { "$here/sessions" "$@"; }
+ok() { if eval "$2"; then echo "ok    $1"; else echo "FAIL  $1"; fails=$((fails + 1)); fi; }
+trap 'tmux -L sessions-test kill-server 2>/dev/null; rm -rf "$T"; sleep 1; systemctl --user stop sessions-test.slice; rm -f "/tmp/tmux-$(id -u)/sessions-test"; systemctl --user revert sessions-test.slice 2>/dev/null' EXIT
+printf '#!/bin/bash\necho "$PWD|$*" >> %s/calls\nwhile :; do sleep 1; done\n' "$T" > "$T/claude"; chmod +x "$T/claude"
+mkdir "$T/a" "$T/b" "$T/c"
+printf '# note\na chat %s/a claude-sonnet-5-6\nb phone %s/b\n#off chat %s/c\nbot1 bot %s/c\n' "$T" "$T" "$T" "$T" > "$T/conf"
+s start a > /dev/null; s start b > /dev/null; sleep 3
+ok "chat gets its folder and model" 'grep -qx "$T/a|--model claude-sonnet-5-6 --permission-mode auto" "$T/calls"'
+ok "phone runs Remote Control in its folder" 'grep -q "^$T/b|remote-control --spawn worktree --capacity 2" "$T/calls"'
+ok "list shows both running" '[ "$(s | grep -c " running ")" = 2 ]'
+ok "a second start is refused" '! s start a 2> /dev/null'
+printf 'a2 chat %s/a\n' "$T" >> "$T/conf"
+ok "a second session in the same folder is refused" 's start a2 2>&1 | grep -q "already running in"'
+pid=$(pgrep -f "$T/claude --model"); cg=$(cut -d: -f3 "/proc/$pid/cgroup")
+ok "sessions share the memory limit" '[[ $cg == */sessions-test.slice/* ]] && [ "$(systemctl --user show sessions-test.slice -p MemoryMax --value)" = 3221225472 ]'
+s restart a > /dev/null; sleep 3
+ok "restart gives a new process" '[ -n "$(pgrep -f "$T/claude --model")" ] && [ "$(pgrep -f "$T/claude --model")" != "$pid" ]'
+ok "stopping it from inside is refused" '! TMUX_PANE=$(tmux -L sessions-test display -p -t a "#{pane_id}") s stop a 2> /dev/null'
+s stop a > /dev/null
+ok "stop leaves nothing behind" '! pgrep -f "$T/claude --model" > /dev/null && s | grep -q "^a .*stopped"'
+tmux -L sessions-test new-session -d -s bot1 -c "$T/c" "$T/claude"
+ok "the bot can't be stopped without a person" '! s stop bot1 < /dev/null 2> /dev/null && tmux -L sessions-test has-session -t bot1'
+env -i HOME="$HOME" PATH=/usr/bin:/bin SESSIONS_CONF="$SESSIONS_CONF" SESSIONS_SOCKET=sessions-test SESSIONS_CLAUDE="$T/claude" SESSIONS_PAUSE=0 "$here/sessions" up > /dev/null 2>&1; sleep 2  # as cron runs it
+ok "up starts what's stopped, skips what's off" 's | grep -q "^a .*running" && ! s | grep -q "^#\?off "'
+ok "off-limits and fine-print repos are refused" '! s add ShallowBlue 2> /dev/null && ! s add fine-print 2> /dev/null'
+echo "$fails failed"; [ $fails = 0 ]

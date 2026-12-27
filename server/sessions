@@ -1,0 +1,114 @@
+#!/bin/bash
+# Lists, starts, stops and restarts the Claude sessions named in sessions.conf, each in its own tmux session.
+#   sessions                       list them
+#   sessions start|stop|restart NAME
+#   sessions add REPO              start new sessions in one of your GitHub repos from the Claude app
+#   sessions add NAME FOLDER [MODEL]    a chat session in a folder
+#   sessions edit                  change a folder or model, then: sessions restart NAME
+#   sessions up                    start everything listed (the server runs this after a reboot)
+set -u
+export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}   # cron doesn't set it
+conf=${SESSIONS_CONF:-$HOME/.config/sessions.conf}
+socket=${SESSIONS_SOCKET:-default}      # test.sh uses its own socket and a stand-in for claude
+claude=${SESSIONS_CLAUDE:-claude}
+slice=sessions${SESSIONS_SOCKET:+-test}.slice
+high=2560M max=3G                       # all sessions but the bot, together: slow down at the first, never pass the second
+off_limits=$HOME/.claude/rules/off-limits.md
+self=$(realpath "$0")
+
+t() { tmux -L "$socket" "$@"; }
+die() { echo "sessions: $*" >&2; exit 1; }
+row() { awk -v n="$1" '$1==n {print; exit}' "$conf"; }
+load() { read -r name kind folder model <<< "$(row "$1")"; [ -n "$name" ] || die "no session called $1 (see: sessions)"; folder=${folder/#\~/$HOME}; }
+has() { t has-session -t "=$1" 2>/dev/null; }
+pane() { t list-panes -t "=$1" -F '#{pane_pid}' 2>/dev/null | head -1; }
+# Claude is the window's own child, or one step further down for a phone session.
+claude_in() { local p; p=$(pane "$1"); [ -n "$p" ] && pgrep -P "$p$(pgrep -P "$p" | sed 's/^/,/' | tr -d '\n')" -x claude | head -1; }
+
+list() {
+  local name kind folder model pid state
+  printf '%-20s %-6s %-9s %7s  %-18s %s\n' NAME KIND STATE MEMORY MODEL FOLDER
+  while read -r name kind folder model; do
+    case $name in ''|'#'*) continue;; esac
+    pid=$(claude_in "$name")
+    if [ -n "$pid" ]; then state=running; elif has "$name"; then state='no Claude'; else state=stopped; fi
+    printf '%-20s %-6s %-9s %7s  %-18s %s\n' "$name" "$kind" "$state" "${pid:+$(($(ps -o rss= -p "$pid") / 1024)) MB}" "${model:-default}" "$folder"
+  done < "$conf"
+  t list-sessions -F '#{session_name}' 2>/dev/null | while read -r name; do [ -n "$(row "$name")" ] || echo "$name: open in tmux, not in $conf"; done
+}
+
+start() {
+  load "$1"
+  has "$name" && die "$name is already open: tmux attach -t $name"
+  [ -d "$folder" ] || die "$folder doesn't exist"
+  # Two sessions in one folder would reopen the same conversation, and two bots would do each run twice.
+  for p in $(pgrep -u "$(id -u)" -x claude); do
+    [ "$(readlink "/proc/$p/cwd")" = "$(realpath "$folder")" ] && die "Claude is already running in $folder (process $p)"
+  done
+  local wrap=()
+  if [ "$kind" != bot ]; then
+    systemctl --user set-property --runtime "$slice" MemoryHigh=$high MemoryMax=$max MemorySwapMax=1G || die "couldn't set the memory limit"
+    wrap=(systemd-run --user --scope --quiet --collect --slice="$slice" -p OOMPolicy=continue)
+  fi
+  t new-session -d -s "$name" -c "$folder" "${wrap[@]}" bash -lc '"$0" run "$1"; exec bash' "$self" "$name" && echo "started $name: tmux attach -t $name"
+}
+
+# Runs inside the session's own tmux window.
+run() {
+  load "$1"; cd "$folder" || exit 1
+  case $kind in
+    bot)   # fine-print's own start command, from its README. A fresh session has no schedule, so it adds each run once.
+      claude update; git pull --ff-only; uv sync; uv run fp sync --pull
+      exec "$claude" --permission-mode auto "Do the run that's due now per CLAUDE.md, if one is, then check CronList and schedule any missing runs per CLAUDE.md's Schedule section. No duplicates.";;
+    phone) # Remote Control stops after a long network outage, so it's started again.
+      while :; do "$claude" remote-control --spawn worktree --capacity 2 --no-create-session-in-dir; sleep 60; done;;
+    chat)  # Go on with the folder's last conversation, if it has one.
+      last=$(ls "$HOME/.claude/projects/${folder//[^A-Za-z0-9]/-}"/*.jsonl 2>/dev/null | head -1)
+      exec "$claude" ${last:+--continue} ${model:+--model "$model"} --permission-mode auto;;
+    *) echo "unknown kind $kind in $conf"; exit 1;;
+  esac
+}
+
+stop() {
+  load "$1"
+  has "$name" || { echo "$name isn't running"; return; }
+  [ -n "${TMUX_PANE:-}" ] && [ "$(t display -p -t "$TMUX_PANE" '#{session_name}' 2>/dev/null)" = "$name" ] && die "you're inside $name: run this from another window"
+  if [ "$kind" = bot ]; then
+    [ -t 0 ] || die "only you can stop the bot: run this yourself in a terminal"
+    read -rp "This drops the bot's scheduled runs until it's started again. Don't do it during a run. Stop it? [y/N] " a
+    [ "$a" = y ] || die "left it running"
+  fi
+  local p; p=$(claude_in "$name")
+  [ -n "$p" ] && kill "$p" && for _ in $(seq 40); do kill -0 "$p" 2>/dev/null || break; sleep .25; done
+  t kill-session -t "=$name"; echo "stopped $name"
+}
+
+add() {
+  [ -f "$off_limits" ] || die "$off_limits is missing, so I can't tell which repos are off limits"
+  [[ $1 =~ ^[A-Za-z0-9_-]+$ ]] || die "use letters, numbers, - and _ in the name"
+  [ -z "$(row "$1")" ] || die "$1 is already listed"
+  local line
+  if [ $# = 1 ]; then
+    grep -qiw -- "$1" "$off_limits" && die "$1 is off limits"
+    case $1 in fine-print*) die "a second session in fine-print could do the bot's runs twice";; esac
+    [ -d "$HOME/duet/$1" ] || gh repo clone "chasechipres/$1" "$HOME/duet/$1" || die "couldn't clone $1"
+    line="$1 phone ~/duet/$1"
+  else
+    [ -d "$2" ] || die "$2 doesn't exist"
+    grep -qiw -- "$(basename "$(realpath "$2")")" "$off_limits" && die "$2 is off limits"
+    line="$1 chat $(realpath "$2") ${3:-claude-opus-5-6}"
+  fi
+  echo "$line" >> "$conf"; start "$1"
+}
+
+[ -f "$conf" ] || die "$conf is missing"
+case ${1:-list} in
+  list) list;;
+  start|stop) [ $# = 2 ] || die "which session?"; "$1" "$2";;
+  restart) [ $# = 2 ] || die "which session?"; (stop "$2") && start "$2";;
+  run) run "$2";;
+  add) shift; [ $# -ge 1 ] || die "which repo?"; add "$@";;
+  edit) "${EDITOR:-nano}" "$conf";;
+  up) awk '$1 !~ /^#/ && NF {print $1}' "$conf" | while read -r n; do has "$n" || (start "$n" < /dev/null); sleep "${SESSIONS_PAUSE:-10}"; done;;
+  *) sed -n '2,8s/^# \{0,3\}//p' "$0"; exit 1;;
+esac

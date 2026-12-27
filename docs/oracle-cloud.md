@@ -25,7 +25,7 @@ Cloud **Always Free** server for $0, and how the same account hosts my website. 
 
 | Server | Size | What it does |
 |---|---|---|
-| claude-box | 1 OCPU / 6 GB | Two Claude Code sessions in tmux: one runs fine-print on a schedule, one does work on my other repos |
+| claude-box | 1 OCPU / 6 GB | Claude Code sessions in tmux: one runs fine-print on a schedule, one does work on my other repos, and one per repo lets me start new ones from my phone |
 | web | 1 OCPU / 6 GB | [chasechipres.com](https://chasechipres.com), behind Cloudflare |
 
 ## Let Claude do the clicking (optional)
@@ -189,25 +189,44 @@ A project that runs here adds its own steps. fine-print's are in its
 | Check on it from anywhere (even a phone SSH app) | `ssh -i ~/.ssh/oracle.key ubuntu@<public IP>`, then `tmux attach -t claude`; detach with **Ctrl+B, D** (never type `exit` there) |
 | Log in to something again | the remote desktop, through the tunnel (or in a browser with [step 6](#6-optional-the-desktop-in-any-browser)) |
 | Leave the remote desktop | close its window; **don't log out**, which closes Chrome and any login waiting in it |
-| After a reboot (yours or Oracle maintenance) | nothing, with the [line below](#start-again-after-a-reboot); otherwise SSH in → `tmux new -s claude` → `claude --continue` in the project's folder |
+| After a reboot (yours or Oracle maintenance) | nothing, with [`sessions`](#keep-several-sessions-running); otherwise SSH in → `tmux new -s claude` → `claude --continue` in the project's folder |
 | Update it, about once a month | `sudo apt update && sudo apt full-upgrade`, then reboot if `/var/run/reboot-required` exists |
 
 Ubuntu installs its own security updates every day; `apt-config dump APT::Periodic::Unattended-Upgrade` should end in `"1"`.
 The monthly update is for the rest: Chrome, Tailscale, and a new kernel, which needs the reboot.
 
-### Start again after a reboot
+### Keep several sessions running
 
-Scheduled work lives inside the Claude session, so it stops when the server restarts. Run `crontab -e` and add this line, with
-your project's folder:
+Scheduled work lives inside a Claude session, so it stops when the server restarts. [`server/sessions`](../server/sessions) starts
+every session listed in `~/.config/sessions.conf`, after a reboot or when you ask:
 
+```sh
+sudo loginctl enable-linger "$USER"       # your programs keep running when you log out
+mkdir -p ~/.local/bin ~/.config
+ln -s ~/dev-setup/server/sessions ~/.local/bin/
+cp ~/dev-setup/server/sessions.conf ~/.config/    # mine: change it to your folders first
+(crontab -l 2>/dev/null; echo '@reboot sleep 30; $HOME/.local/bin/sessions up') | crontab -
 ```
-@reboot sleep 30; tmux new-session -d -s claude -c "$HOME/my-project" 'bash -lc "claude --continue; exec bash"'
-```
 
-`--continue` reopens the last conversation in that folder, with the tasks it scheduled. Runs missed while the server was off
-aren't made up, and a repeating task ends 30 days after it was made. To check it, reboot, then `tmux attach -t claude`. If a
-login expired, it waits there for you. A project with its own way to start keeps that:
-[fine-print's](https://github.com/chasechipres/fine-print/blob/main/docs/cloud.md#day-to-day) still needs you after a reboot.
+| Type | To |
+|---|---|
+| `sessions` | list them, with the memory each one uses |
+| `sessions start NAME`, or `stop`, `restart` | do that to one |
+| `sessions add whiteboard` | clone that repo of mine to `~/duet`, and start new sessions in it from the Claude app |
+| `sessions add notes ~/notes` | keep a chat in that folder; add a model at the end for one other than Opus 5.6 |
+| `sessions edit` | change a folder or model, then `sessions restart NAME` |
+
+- **A chat** goes on with the last conversation in its folder, with the one-off tasks still to come and the repeating ones it had.
+  Tasks missed while the server was off aren't made up, and a repeating task ends 30 days after it was made.
+- **A phone session** waits for you to start work from the app, two at a time, each in its own worktree. Its model is picked there.
+- **The bot** is fine-print. It starts with an empty schedule and adds each missing run once. Only a person can stop it.
+- **Memory:** all but the bot share 3 GB, so they can't crowd it out. The limits are at the top of the script.
+
+Claude asks before it trusts a new folder, so open each session once (`tmux attach -t whiteboard`) and answer. If a login expired,
+it waits there for you too. `sessions` doesn't add a repo named in `~/.claude/rules/off-limits.md`, and refuses a second session in
+one folder.
+
+**To undo it:** `crontab -l | grep -v 'sessions up' | crontab -`, stop the sessions, and remove the two files.
 
 ## 6. Optional: the desktop in any browser
 

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Lists, starts, stops and restarts the Claude sessions named in sessions.conf, each in its own tmux session.
 #   sessions                       list them
-#   sessions start|stop|restart NAME
+#   sessions start|stop|restart NAME        a start pulls the repos in its folder first
 #   sessions add REPO              start new sessions in one of your GitHub repos from the Claude app
 #   sessions add NAME FOLDER [MODEL]    a chat session in a folder
 #   sessions edit                  change a folder or model, then: sessions restart NAME
@@ -37,6 +37,27 @@ list() {
   t list-sessions -F '#{session_name}' 2>/dev/null | while read -r name; do [ -n "$(row "$name")" ] || echo "$name: open in tmux, not in $conf"; done
 }
 
+# Bring a session's repo up to date, or the ones in its folder. Only a clean one is touched, and only fast-forward; the rest are named.
+pull_repos() {
+  local folder d o others why out
+  folder=$(realpath "$1")
+  [ -f "$off_limits" ] || { echo "  pulled nothing: $off_limits is missing"; return; }
+  others=$(awk '$1 !~ /^#/ && NF {print $3}' "$conf" | sed "s#^~#$HOME#" | xargs -r realpath -q)
+  if [ -e "$folder/.git" ]; then echo "$folder"; else find "$folder" -mindepth 1 -maxdepth 3 -name '.?*' ! -name .git -prune -o -name .git -type d -printf '%h\n' 2>/dev/null | sort; fi |
+  while read -r d; do
+    while read -r o; do   # another session's folder is that session's to update
+      [ "$o" != "$folder" ] && [[ $d/ == "$o"/* ]] && continue 2
+    done <<< "$others"
+    git -C "$d" remote -v | sed -E 's#.*[/:]([^/ ]+) .*#\1#; s/\.git$//' | sort -u | grep -qiwFf - "$off_limits" && continue
+    why=
+    [ -z "$(git -C "$d" log -1 --format=%h --branches HEAD --not --remotes 2>&1)" ] || why='work not on GitHub'
+    [ -z "$(git -C "$d" status --porcelain 2>&1)" ] || why='uncommitted work'
+    if [ -n "$why" ]; then echo "  skipped $d: $why"
+    elif out=$(GIT_TERMINAL_PROMPT=0 timeout 60 git -C "$d" pull -q --ff-only 2>&1 < /dev/null); then echo "  up to date: $d"
+    else echo "  NOT UPDATED $d: $(tail -1 <<< "$out")"; fi
+  done
+}
+
 start() {
   load "$1"
   has "$name" && die "$name is already open: tmux attach -t $name"
@@ -46,7 +67,8 @@ start() {
     [ "$(readlink "/proc/$p/cwd")" = "$(realpath "$folder")" ] && die "Claude is already running in $folder (process $p)"
   done
   local wrap=()
-  if [ "$kind" != bot ]; then
+  if [ "$kind" != bot ]; then   # the bot's own start command pulls
+    pull_repos "$folder"
     systemctl --user set-property --runtime "$slice" MemoryHigh=$high MemoryMax=$max MemorySwapMax=1G || die "couldn't set the memory limit"
     wrap=(systemd-run --user --scope --quiet --collect --slice="$slice" -p OOMPolicy=continue)
   fi

@@ -13,7 +13,7 @@ device I work from behaves the same, and so I have to write down why each rule e
 | [`home/settings.json`](home/settings.json) | The few settings every device shares |
 | [`plugins/chase/`](plugins/chase) | My own skills and hooks |
 | [`plugins/forks/`](plugins/forks) | Other people's skills I use, with source, license and version in [`UPSTREAMS.tsv`](UPSTREAMS.tsv) |
-| [`server/`](server) | `sessions`, the command that lists, starts and stops the server's Claude sessions, and [starts them after a reboot](docs/oracle-cloud.md#keep-several-sessions-running) |
+| [`server/`](server) | `sessions`, the command that lists, starts and stops the server's two Claude sessions, over SSH too, pulls their repos first, and [starts them after a reboot](docs/oracle-cloud.md#keep-several-sessions-running) |
 | [`docs/oracle-cloud.md`](docs/oracle-cloud.md) | The $0 cloud server my Claude sessions run on |
 | [`DECISIONS.md`](DECISIONS.md) | Why each rule exists, and what went wrong first |
 

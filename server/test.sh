@@ -29,4 +29,18 @@ ok "the bot can't be stopped without a person" '! s stop bot1 < /dev/null 2> /de
 env -i HOME="$HOME" PATH=/usr/bin:/bin SESSIONS_CONF="$SESSIONS_CONF" SESSIONS_SOCKET=sessions-test SESSIONS_CLAUDE="$T/claude" SESSIONS_PAUSE=0 "$here/sessions" up > /dev/null 2>&1; sleep 2  # as cron runs it
 ok "up starts what's stopped, skips what's off" 's | grep -q "^a .*running" && ! s | grep -q "^#\?off "'
 ok "off-limits and fine-print repos are refused" '! s add ShallowBlue 2> /dev/null && ! s add fine-print 2> /dev/null'
+g() { git -c user.name=t -c user.email=t@example.com -c init.defaultBranch=main "$@"; }
+mkdir -p "$T/up" "$T/w" "$T/w/mine"; g init -q "$T/seed"; g -C "$T/seed" commit -q --allow-empty -m one
+for r in clean dirty ahead gone ShallowBlue mine/bot; do g clone -q --bare "$T/seed" "$T/up/$(basename $r).git"; g clone -q "$T/up/$(basename $r).git" "$T/w/$r"; g -C "$T/seed" push -q "$T/up/$(basename $r).git" HEAD:main; done
+old=$(g -C "$T/seed" rev-parse HEAD); g -C "$T/seed" commit -q --allow-empty -m two; new=$(g -C "$T/seed" rev-parse HEAD)
+for r in clean dirty ahead ShallowBlue bot; do g -C "$T/seed" push -q "$T/up/$r.git" HEAD:main; done
+touch "$T/w/dirty/x"; g -C "$T/w/ahead" commit -q --allow-empty -m mine; mv "$T/up/gone.git" "$T/up/moved"
+printf 'w chat %s/w\nother bot %s/w/mine\n' "$T" "$T" >> "$T/conf"
+out=$(s start w); at() { [ "$(g -C "$T/w/$1" rev-parse HEAD)" = "$2" ]; }
+# shellcheck disable=SC2034 # ok reads these inside its quotes
+unused="$old $new $out"
+ok "a start pulls a clean repo" 'at clean $new'
+ok "uncommitted and unpushed work is left alone and named" 'at dirty $old && grep -q "skipped .*/dirty: uncommitted" <<< "$out" && grep -q "skipped .*/ahead: work not on" <<< "$out"'
+ok "a failed pull shows, and the session still starts" 'grep -q "NOT UPDATED .*/gone:" <<< "$out" && grep -q "^started w" <<< "$out"'
+ok "off-limits repos and other sessions' folders are left alone" 'at ShallowBlue $old && at mine/bot $old && ! grep -qE "ShallowBlue|mine" <<< "$out"'
 echo "$fails failed"; [ $fails = 0 ]

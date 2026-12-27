@@ -74,7 +74,7 @@ only, and the session-start pull is fast-forward only.
 ## Plugins for skills, an import for rules (December 2026)
 
 **What happened:** the usual answer is a dotfiles repo with symlinks. On Windows those need Developer Mode or an
-administrator, and a folder in my home directory never reaches a cloud session, where a lot of my work happens.
+administrator, and a folder in my home directory never reaches a cloud session.
 
 **Decided:** this repo is a Claude plugin marketplace, added once to my claude.ai account, which syncs skills and hooks to
 every device and cloud session. A plugin can't carry global rules, so those are one import line in `~/.claude/CLAUDE.md`.

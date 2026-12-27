@@ -184,7 +184,7 @@ A project that runs here adds its own steps. fine-print's are in its
 
 ## 5. Day to day
 
-When I use each way in, and when I restart what, is in [how I work](workflow.md#getting-into-the-server).
+When I use each way in, and when I restart what, is on [the workflow page](workflow.md#getting-into-the-server).
 
 | To | Do |
 |---|---|

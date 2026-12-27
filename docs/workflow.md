@@ -1,8 +1,8 @@
-# How I work
+# How I code from my phone
 
-I ask for things in one app, Claude does the work in the cloud or on my free server, and nothing merges until I say so. This page
-is what each piece is for, when I use it, and what happens in between. How to set the server up is in
-[the server guide](oracle-cloud.md), and why my rules exist is in [DECISIONS.md](../DECISIONS.md).
+Occasionally I code from my phone, and this is how. I ask for a change in one app, Claude drafts it in the cloud or on my free
+server, and nothing merges until I say so. This page is what each piece is for, when I use it, and what happens in between. How to
+set the server up is in [the server guide](oracle-cloud.md), and why my rules exist is in [DECISIONS.md](../DECISIONS.md).
 
 [The pieces](#the-pieces) · [Where work goes](#where-a-piece-of-work-goes) · [From an ask to a merge](#from-an-ask-to-a-merge)
 · [fine-print](#the-bot-that-never-stops) · [Getting into the server](#getting-into-the-server) · [Restarts](#restarts)
@@ -12,8 +12,8 @@ is what each piece is for, when I use it, and what happens in between. How to se
 
 | Piece | What it's for | When I use it |
 |---|---|---|
-| [Claude Duet](https://claude.com/product/claude-duet) | The one place I ask for things. Each project has its own channel, so its history and decisions stay together | Nearly always, from my phone or a computer |
-| Cloud helpers | Claude sessions that Duet starts, one per task. Each works on a fresh copy of the repo and opens a pull request | Every code change, unless I say otherwise |
+| [Claude Duet](https://claude.com/product/claude-duet) | Where I ask for things. Each project has its own channel, so its history and decisions stay together | When I code from my phone |
+| Cloud helpers | Claude sessions that Duet starts, one per task. Each works on a fresh copy of the repo and opens a pull request | For the code changes I ask for in Duet |
 | [Free Oracle server](oracle-cloud.md) | A computer that never sleeps, with my logins on it | For what has to stay on, or needs those logins |
 | `repos`, a session on the server | Repo and GitHub work that a cloud helper can't do | Repo settings, stuck merges, old branches, the server itself |
 | `fp`, a session on the server | Runs [fine-print](https://github.com/chasechipres/fine-print), my paper-trading bot | It runs by itself. I don't make code changes there |
@@ -27,7 +27,7 @@ is what each piece is for, when I use it, and what happens in between. How to se
 
 ## Where a piece of work goes
 
-I start in Duet and it picks the place. I only go to the server myself for the two things on the right.
+From my phone, I start in Duet and it picks the place. I only go to the server myself for the two things on the right.
 
 ```mermaid
 flowchart TD
@@ -83,7 +83,7 @@ flowchart TD
 ```
 
 - **Two repos on purpose:** the code is public. Every run saves the bot's own records to a private repo, and never commits to the public one.
-- **Code changes come from outside:** they take the same path as any project's, through a helper and a pull request, and the bot pulls them.
+- **Code changes come from outside:** they go through a pull request, like any project's, and the bot pulls them.
 - **The schedule lives in the open session.** Closing it drops the runs still to come, which is why it has a server and its own restart.
 
 ## Getting into the server
@@ -144,5 +144,4 @@ bot. The exact commands are in [the server guide](oracle-cloud.md#keep-several-s
 | Every day | Does each Claude page still match its repo? | Duet |
 | Every week | Did a skill I copied change at its source? | Duet |
 
-Each one only looks and tells me, apart from the bot, which can only trade on paper. Anything that needs a change starts at the top of
-this page: I ask, a helper drafts it, and I say merge.
+Each one only looks and tells me, apart from the bot, which can only trade on paper. Anything that needs a change waits for me.

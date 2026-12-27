@@ -1,22 +1,24 @@
 # dev-setup
 
-My development setup: how I work with Claude, the rules and skills I give it, and the free cloud server it runs on. One repo, so
-every device I work from behaves the same, and so I have to write down why each rule exists.
+My development setup: the rules and skills I give Claude, the free cloud server it runs on, and how I occasionally code from my
+phone. One repo, so every device I work from behaves the same, and so I have to write down why each rule exists.
 
-**Start with [how I work](docs/workflow.md)** for the whole workflow in flow charts, or [DECISIONS.md](DECISIONS.md) for the
-thinking behind the rules.
+**See [how I code from my phone](docs/workflow.md)** in flow charts, or [DECISIONS.md](DECISIONS.md) for the thinking behind the
+rules.
 
-## How I work
+## How I code from my phone
+
+I do this occasionally, and this is what it looks like when I do.
 
 ```mermaid
 flowchart TD
-    ME(["Me, on my phone or a computer"])
+    ME(["Me, on my phone"])
     ME -->|"ask, and say merge"| DUET["Claude Duet<br/>a channel per project"]
     ME -->|"restarts and sign-ins,<br/>over Tailscale"| SERVER
     DUET -->|"code changes"| HELP["Cloud helpers<br/>one per task"]
     DUET -->|"what helpers<br/>can't do"| REPOS
     subgraph SERVER["Free Oracle server"]
-        REPOS["repos<br/>my GitHub work"]
+        REPOS["repos<br/>GitHub work"]
         FP["fp<br/>my paper-trading bot"]
     end
     HELP -->|"pull requests"| GH[("GitHub")]
@@ -44,7 +46,7 @@ the server, and restarts.
 | [`plugins/chase/`](plugins/chase) | My own skills and hooks |
 | [`plugins/forks/`](plugins/forks) | Other people's skills I use, with source, license and version in [`UPSTREAMS.tsv`](UPSTREAMS.tsv) |
 | [`server/`](server) | `sessions`, the command that lists, starts and stops the server's two Claude sessions, over SSH too, pulls their repos first, and [starts them after a reboot](docs/oracle-cloud.md#keep-several-sessions-running) |
-| [`docs/workflow.md`](docs/workflow.md) | How I work: what each piece is for, when I use it, and a flow chart for each part |
+| [`docs/workflow.md`](docs/workflow.md) | How I occasionally code from my phone: what each piece is for, when I use it, and a flow chart for each part |
 | [`docs/oracle-cloud.md`](docs/oracle-cloud.md) | The $0 cloud server my Claude sessions run on |
 | [`DECISIONS.md`](DECISIONS.md) | Why each rule exists, and what went wrong first |
 

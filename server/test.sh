@@ -16,8 +16,8 @@ ok "list shows both running" '[ "$(s | grep -c " running ")" = 2 ]'
 ok "a second start is refused" '! s start a 2> /dev/null'
 printf 'a2 chat %s/a\n' "$T" >> "$T/conf"
 ok "a second session in the same folder is refused" 's start a2 2>&1 | grep -q "already running in"'
-pid=$(pgrep -f "$T/claude --model"); cg=$(cut -d: -f3 "/proc/$pid/cgroup")
-ok "sessions share the memory limit" '[[ $cg == */sessions-test.slice/* ]] && [ "$(systemctl --user show sessions-test.slice -p MemoryMax --value)" = 3221225472 ]'
+pid=$(pgrep -f "$T/claude --model")
+ok "sessions share the memory limit" 'grep -q "/sessions-test.slice/" "/proc/$pid/cgroup" && [ "$(systemctl --user show sessions-test.slice -p MemoryMax --value)" = 3221225472 ]'
 s restart a > /dev/null; sleep 3
 ok "restart gives a new process" '[ -n "$(pgrep -f "$T/claude --model")" ] && [ "$(pgrep -f "$T/claude --model")" != "$pid" ]'
 ok "stopping it from inside is refused" '! TMUX_PANE=$(tmux -L sessions-test display -p -t a "#{pane_id}") s stop a 2> /dev/null'

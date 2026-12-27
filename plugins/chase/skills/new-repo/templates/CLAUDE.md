@@ -16,4 +16,7 @@
   and not in my inbox. A workflow for trying something out starts by hand or from a PR label, never on every push.
 - **Update README.md in the same commit** as any change to what this does or how to run it.
 - **Branch and pull request for every change**, squash-merged, and only with my go-ahead.
+- **Show your design choices.** While you build something people see, keep a list of the look, layout and wording choices I
+  hadn't settled. End your report with it: each choice, the other options you considered, and why you picked this one.
+  Keep it to what people would notice, and don't make up options you never weighed. <Remove this if there's nothing to look at.>
 - <Rules only this project needs, each with the reason in the same line.>

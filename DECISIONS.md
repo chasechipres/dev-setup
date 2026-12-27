@@ -3,6 +3,17 @@
 Newest first. Each entry is what happened, what I decided and what it costs me. If an entry stops being true, I change
 the rule and say so here instead of deleting the entry.
 
+## `repos` runs in a folder of its own (December 2026)
+
+**What happened:** `repos` ran in my home folder, and after every restart it stopped at "Trust this folder?". Claude never saves a
+yes for a home folder, on purpose, so a reboot would have left `repos` waiting for me.
+
+**Decided:** it runs in `~/sessions/repos`, which I trust once. I didn't add the home folder back with `--add-dir`, since that asks
+at every start too, or look for a way past the question. My global rules, skills and off-limits list load there the same.
+
+**Cost:** `~/sessions/repos` is all that Claude's auto mode takes as its own, so it checks each edit to a repo first. That's slower,
+and it can say no where it didn't before.
+
 ## Claude recaps the design choices it made (December 2026)
 
 **What happened:** a screen takes many small choices that my request never mentions, and nothing made Claude say which ones it

@@ -25,7 +25,7 @@ Cloud **Always Free** server for $0, and how the same account hosts my website. 
 
 | Server | Size | What it does |
 |---|---|---|
-| claude-box | 1 OCPU / 6 GB | Claude Code sessions in tmux: one runs fine-print on a schedule, one does work on my other repos, and one per repo lets me start new ones from my phone |
+| claude-box | 1 OCPU / 6 GB | Two Claude Code sessions in tmux: `fp` runs fine-print on a schedule, and `repos` does work on my other repos |
 | web | 1 OCPU / 6 GB | [chasechipres.com](https://chasechipres.com), behind Cloudflare |
 
 ## Let Claude do the clicking (optional)
@@ -218,11 +218,22 @@ cp ~/dev-setup/server/sessions.conf ~/.config/    # mine: change it to your fold
 
 - **A chat** goes on with the last conversation in its folder, with the one-off tasks still to come and the repeating ones it had.
   Tasks missed while the server was off aren't made up, and a repeating task ends 30 days after it was made.
-- **A phone session** waits for you to start work from the app, two at a time, each in its own worktree. Its model is picked there.
 - **The bot** is fine-print. It starts with an empty schedule and adds each missing run once. Only a person can stop it.
+- **A phone session** is optional, and I keep none. `sessions add whiteboard` starts one: it waits for you to start work from the
+  Claude app, two at a time, each in its own worktree, on the model you pick there.
 - **Memory:** all but the bot share 3 GB, so they can't crowd it out. The limits are at the top of the script.
 
-Claude asks before it trusts a new folder, so open each session once (`tmux attach -t whiteboard`) and answer. If a login expired,
+**To restart one from your PC,** without opening the desktop:
+
+```sh
+ssh -t -i ~/.ssh/oracle.key ubuntu@<public IP> "~/.local/bin/sessions restart repos"
+ssh -t -i ~/.ssh/oracle.key ubuntu@<public IP> "~/.local/bin/sessions restart fp"      # asks first; answer y, but not during a run
+```
+
+With Tailscale from [step 6](#6-optional-the-desktop-in-any-browser), use `claude-box` in place of the public IP. To look inside
+afterwards, put `"tmux attach -t repos"` at the end instead.
+
+Claude asks before it trusts a new folder, so open each session once (`tmux attach -t repos`) and answer. If a login expired,
 it waits there for you too. `sessions` doesn't add a repo named in `~/.claude/rules/off-limits.md`, and refuses a second session in
 one folder.
 

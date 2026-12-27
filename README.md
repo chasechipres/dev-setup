@@ -15,7 +15,7 @@ flowchart TD
     ME -->|"restarts and sign-ins,<br/>over Tailscale"| SERVER
     DUET -->|"code changes"| HELP["Cloud helpers<br/>one per task"]
     DUET -->|"what helpers<br/>can't do"| REPOS
-    subgraph SERVER["Free Oracle server, always on"]
+    subgraph SERVER["Free Oracle server"]
         REPOS["repos<br/>my GitHub work"]
         FP["fp<br/>my paper-trading bot"]
     end
@@ -26,9 +26,9 @@ flowchart TD
 
 | When I want to | I use |
 |---|---|
-| Change a project | Its channel in Claude Duet. A cloud helper drafts a pull request, and I say merge |
+| Change a project | Its channel in Claude Duet. A cloud helper drafts a pull request with the README updated, and I say merge |
 | Do something on GitHub a helper can't | `repos`, a Claude session on my server |
-| Keep something running all day | The server. [fine-print](https://github.com/chasechipres/fine-print), my paper-trading bot, lives there as `fp` |
+| Keep something running all day | The server. [fine-print](https://github.com/chasechipres/fine-print), my paper-trading bot, is always open there as `fp`, and saves its records to a private repo |
 | Restart a session | SSH over Tailscale, then [`sessions restart`](docs/workflow.md#restarts) |
 | Sign in to something on the server | Its desktop, in a browser tab |
 

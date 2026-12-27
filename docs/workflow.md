@@ -18,7 +18,7 @@ set the server up is in [the server guide](oracle-cloud.md), and why my rules ex
 | `repos`, a session on the server | Repo and GitHub work that a cloud helper can't do | Repo settings, stuck merges, old branches, the server itself |
 | `fp`, a session on the server | Runs [fine-print](https://github.com/chasechipres/fine-print), my paper-trading bot | It runs by itself. I don't make code changes there |
 | [`sessions`](../server/sessions) | One command that lists, starts, stops and restarts those two | After a change they have to load, or when one is stuck |
-| [Remote Control](https://code.claude.com/docs/en/remote-control) | Opens a session on the server from the Claude app | To talk to `repos` or `fp` myself |
+| [Remote Control](https://code.claude.com/docs/en/remote-control) | Opens a session on the server from the Claude app | To talk to `repos` or `fp` myself. They're listed as "claude-box on oracle vm" and "fine-print on oracle vm" |
 | [Tailscale](https://tailscale.com/) | A private network between my own devices | To reach the server's desktop, and SSH, from anywhere |
 | SSH | A terminal on the server, with a key and never a password | To restart a session |
 | Browser desktop | The server's screen in a browser tab, through [Guacamole](https://guacamole.apache.org/) | When something on the server needs a sign-in |
@@ -132,8 +132,8 @@ flowchart TD
 | A session is stuck | Look at it over SSH first, then restart that one |
 | Monthly updates | Update and reboot the server. Both sessions should come back by themselves; I haven't tested that with a real reboot yet |
 
-A restart pulls first, so Claude starts on current code, and it names any repo it had to skip. Only a person at a terminal can stop the
-bot. The exact commands are in [the server guide](oracle-cloud.md#keep-several-sessions-running).
+A restart pulls first, so Claude starts on current code, and it names any repo it had to skip. It also sets the session's name in
+the Claude app. Only a person at a terminal can stop the bot. The exact commands are in [the server guide](oracle-cloud.md#keep-several-sessions-running).
 
 ## What runs without me
 

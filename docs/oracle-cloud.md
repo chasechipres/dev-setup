@@ -218,7 +218,11 @@ cp ~/dev-setup/server/sessions.conf ~/.config/    # mine: change it to your fold
 
 - **A chat** goes on with the last conversation in its folder, with the one-off tasks still to come and the repeating ones it had.
   Tasks missed while the server was off aren't made up, and a repeating task ends 30 days after it was made.
-- **The bot** is fine-print. It starts with an empty schedule and adds each missing run once. Only a person can stop it.
+- **Every start pulls first.** A chat updates the repo in its folder, or the repos inside it, up to three folders down. It skips and
+  names any with uncommitted work or work that isn't on GitHub, and leaves another session's folder alone. If a pull fails, it says
+  so and Claude still starts.
+- **The bot** is fine-print. Each start updates Claude, pulls, and sends the prompt that does a run that's due and adds each missing
+  one once, because its schedule starts empty. Only a person can stop it.
 - **A phone session** is optional, and I keep none. `sessions add whiteboard` starts one: it waits for you to start work from the
   Claude app, two at a time, each in its own worktree, on the model you pick there.
 - **Memory:** all but the bot share 3 GB, so they can't crowd it out. The limits are at the top of the script.

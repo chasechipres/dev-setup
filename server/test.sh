@@ -16,6 +16,7 @@ ok "list shows both running" '[ "$(s | grep -c " running ")" = 2 ]'
 ok "a second start is refused" '! s start a 2> /dev/null'
 printf 'a2 chat %s/a\n' "$T" >> "$T/conf"
 ok "a second session in the same folder is refused" 's start a2 2>&1 | grep -q "already running in"'
+# shellcheck disable=SC2034 # ok reads pid inside its quotes
 pid=$(pgrep -f "$T/claude --model")
 ok "sessions share the memory limit" 'grep -q "/sessions-test.slice/" "/proc/$pid/cgroup" && [ "$(systemctl --user show sessions-test.slice -p MemoryMax --value)" = 3221225472 ]'
 s restart a > /dev/null; sleep 3

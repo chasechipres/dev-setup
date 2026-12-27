@@ -13,6 +13,7 @@ device I work from behaves the same, and so I have to write down why each rule e
 | [`home/settings.json`](home/settings.json) | The few settings every device shares |
 | [`plugins/chase/`](plugins/chase) | My own skills and hooks |
 | [`plugins/forks/`](plugins/forks) | Other people's skills I use, with source, license and version in [`UPSTREAMS.tsv`](UPSTREAMS.tsv) |
+| [`server/`](server) | `sessions`, the command that lists, starts and stops the server's Claude sessions, and [starts them after a reboot](docs/oracle-cloud.md#keep-several-sessions-running) |
 | [`docs/oracle-cloud.md`](docs/oracle-cloud.md) | The $0 cloud server my Claude sessions run on |
 | [`DECISIONS.md`](DECISIONS.md) | Why each rule exists, and what went wrong first |
 
@@ -96,7 +97,8 @@ An update keeps my edits and lands as a diff I read first, because a skill is in
 
 Branch, pull request, squash merge. `scripts/test.sh` runs the installer, hooks and `fork.sh` in a throwaway home folder,
 and CI runs it on Linux and Windows. `scripts/check-private.sh` keeps addresses and account ids out, and gitleaks keeps
-keys out. Both run in CI, and before each commit where gitleaks is installed. CI runs shellcheck too. This repo uses the
+keys out. Both run in CI, and before each commit where gitleaks is installed. CI runs shellcheck too. `server/test.sh` checks
+`sessions` with stand-ins for Claude; it needs tmux and systemd, so run it on the server. This repo uses the
 attribution hooks and check it hands to the others; `install.sh` turns the hooks on, and in a clone without it,
 `git config core.hooksPath .githooks` does.
 

@@ -39,7 +39,7 @@ flowchart TD
     D --> H["A cloud helper does it"]
     H --> C{"Is it blocked<br/>on a step?"}
     C -->|"no"| P["Pull request"]
-    C -->|"yes"| R["repos, on the server,<br/>does that step"]
+    C -->|"yes"| R["repos, on the<br/>server, does it"]
     R --> P
 ```
 
@@ -50,7 +50,7 @@ server at all:** a helper can't change a repo's settings or delete a branch, and
 
 ```mermaid
 flowchart TD
-    A["I ask in Duet"] --> W["A helper makes a branch:<br/>code, README and docs together"]
+    A["I ask in Duet"] --> W["A helper drafts<br/>code, README<br/>and docs"]
     W --> K{"Checks pass?"}
     K -->|"no"| W
     K -->|"yes"| M{"I read it.<br/>Merge?"}
@@ -116,13 +116,13 @@ Claude's sign-in on the server runs out after a few weeks, so I renew it by hand
 flowchart TD
     ME["I type<br/>sessions restart"] --> W{"Which one?"}
     BOOT["The server reboots"] --> UP["sessions up starts both"]
-    W -->|"repos"| R1["Pull every clean repo,<br/>skip unfinished work"]
+    W -->|"repos"| R1["Pull its repos,<br/>skip unfinished<br/>work"]
     W -->|"fp"| ASK["Asks me first:<br/>not during a run"]
     ASK -->|"y"| F1["Update Claude,<br/>pull the bot's code"]
     UP --> R1
     UP --> F1
-    R1 --> R2["Go on with the<br/>last conversation"]
-    F1 --> F2["Do a run that's due, then<br/>put the schedule back"]
+    R1 --> R2["Go on with the<br/>last chat"]
+    F1 --> F2["Do a run that's<br/>due, set the rest"]
 ```
 
 | When | What I do |

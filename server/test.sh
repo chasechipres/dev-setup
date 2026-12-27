@@ -10,7 +10,7 @@ printf '#!/bin/bash\necho "$PWD|$*" >> %s/calls\nwhile :; do sleep 1; done\n' "$
 mkdir "$T/a" "$T/b" "$T/c"
 printf '# note\na chat %s/a claude-sonnet-5-6\nb phone %s/b\n#off chat %s/c\nbot1 bot %s/c\n' "$T" "$T" "$T" "$T" > "$T/conf"
 s start a > /dev/null; s start b > /dev/null; sleep 3
-ok "chat gets its folder and model" 'grep -qx "$T/a|--model claude-sonnet-5-6 --permission-mode auto" "$T/calls"'
+ok "chat gets its folder and model" 'grep -qx "$T/a|--model claude-sonnet-5-6 --permission-mode auto --name a on oracle vm" "$T/calls"'
 ok "phone runs Remote Control in its folder" 'grep -q "^$T/b|remote-control --spawn worktree --capacity 2" "$T/calls"'
 ok "list shows both running" '[ "$(s | grep -c " running ")" = 2 ]'
 ok "a second start is refused" '! s start a 2> /dev/null'
@@ -43,4 +43,15 @@ ok "a start pulls a clean repo" 'at clean $new'
 ok "uncommitted and unpushed work is left alone and named" 'at dirty $old && grep -q "skipped .*/dirty: uncommitted" <<< "$out" && grep -q "skipped .*/ahead: work not on" <<< "$out"'
 ok "a failed pull shows, and the session still starts" 'grep -q "NOT UPDATED .*/gone:" <<< "$out" && grep -q "^started w" <<< "$out"'
 ok "off-limits repos and other sessions' folders are left alone" 'at ShallowBlue $old && at mine/bot $old && ! grep -qE "ShallowBlue|mine" <<< "$out"'
+# fp and repos start as the server starts them, with stand-ins for the bot's own commands too
+mkdir -p "$T/bin" "$T/fp" "$T/r"; for c in claude git uv; do printf '#!/bin/sh\n' > "$T/bin/$c"; chmod +x "$T/bin/$c"; done
+printf '#!/bin/sh\nprintf "[%%s]" "$@" >> %s/named\necho >> %s/named\n' "$T" "$T" > "$T/once"; chmod +x "$T/once"
+printf 'fp bot %s/fp\nrepos chat %s/r claude-opus-5-6\n' "$T" "$T" > "$T/conf2"
+talks=$HOME/.claude/projects/$(sed 's/[^A-Za-z0-9]/-/g' <<< "$T/r")
+named() { PATH=$T/bin:$PATH SESSIONS_CONF=$T/conf2 SESSIONS_CLAUDE=$T/once s run "$1" > /dev/null; tail -1 "$T/named"; }
+ok "the bot gets its name, and still its prompt" 'named fp | grep -qF -- "[--name][fine-print on oracle vm][Do the run"'
+ok "repos gets its name on a new conversation" 'named repos | grep -qxF -- "[--model][claude-opus-5-6][--permission-mode][auto][--name][claude-box on oracle vm]"'
+mkdir -p "$talks"; touch "$talks/x.jsonl"
+ok "repos gets its name when it goes on with the last one" 'named repos | grep -qxF -- "[--continue][--model][claude-opus-5-6][--permission-mode][auto][--name][claude-box on oracle vm]"'
+rm -r "$talks"
 echo "$fails failed"; [ $fails = 0 ]

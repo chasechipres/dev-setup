@@ -223,6 +223,9 @@ cp ~/dev-setup/server/sessions.conf ~/.config/    # mine: change it to your fold
 - **Every start pulls first.** A chat updates the repo in its folder, or the repos inside it, up to three folders down. It skips and
   names any with uncommitted work or work that isn't on GitHub, and leaves another session's folder alone. If a pull fails, it says
   so and Claude still starts.
+- **Every start sets the name** you see in the Claude app: `fp` is "fine-print on oracle vm", `repos` is "claude-box on oracle vm",
+  and a chat you add is its own name plus "on oracle vm". A name you give one in the app lasts until its next start. To change one
+  for good, edit `title` in the script.
 - **The bot** is fine-print. Each start updates Claude, pulls, and sends the prompt that does a run that's due and adds each missing
   one once, because its schedule starts empty. Only a person can stop it.
 - **A phone session** is optional, and I keep none. `sessions add whiteboard` starts one: it waits for you to start work from the

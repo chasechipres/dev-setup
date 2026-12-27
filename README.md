@@ -1,9 +1,39 @@
 # dev-setup
 
-My development setup: the rules and skills I give Claude Code, and the free cloud server it runs on. One repo, so every
-device I work from behaves the same, and so I have to write down why each rule exists.
+My development setup: how I work with Claude, the rules and skills I give it, and the free cloud server it runs on. One repo, so
+every device I work from behaves the same, and so I have to write down why each rule exists.
 
-**Start with [DECISIONS.md](DECISIONS.md)** if you want the thinking rather than the files.
+**Start with [how I work](docs/workflow.md)** for the whole workflow in flow charts, or [DECISIONS.md](DECISIONS.md) for the
+thinking behind the rules.
+
+## How I work
+
+```mermaid
+flowchart TD
+    ME(["Me, on my phone or a computer"])
+    ME -->|"ask, and say merge"| DUET["Claude Duet<br/>a channel per project"]
+    ME -->|"restarts and sign-ins,<br/>over Tailscale"| SERVER
+    DUET -->|"code changes"| HELP["Cloud helpers<br/>one per task"]
+    DUET -->|"what helpers<br/>can't do"| REPOS
+    subgraph SERVER["Free Oracle server"]
+        REPOS["repos<br/>my GitHub work"]
+        FP["fp<br/>my paper-trading bot"]
+    end
+    HELP -->|"pull requests"| GH[("GitHub")]
+    REPOS --> GH
+    GH -->|"after a merge"| OUT["My website and<br/>Claude pages catch up"]
+```
+
+| When I want to | I use |
+|---|---|
+| Change a project | Its channel in Claude Duet. A cloud helper drafts a pull request with the README updated, and I say merge |
+| Do something on GitHub a helper can't | `repos`, a Claude session on my server |
+| Keep something running all day | The server. [fine-print](https://github.com/chasechipres/fine-print), my paper-trading bot, is always open there as `fp`, and saves its records to a private repo |
+| Restart a session | SSH over Tailscale, then [`sessions restart`](docs/workflow.md#restarts) |
+| Sign in to something on the server | Its desktop, in a browser tab |
+
+[The workflow page](docs/workflow.md) has a chart for each part: where work goes, an ask to a merge, the bot's day, the ways into
+the server, and restarts.
 
 ## What's here
 
@@ -14,6 +44,7 @@ device I work from behaves the same, and so I have to write down why each rule e
 | [`plugins/chase/`](plugins/chase) | My own skills and hooks |
 | [`plugins/forks/`](plugins/forks) | Other people's skills I use, with source, license and version in [`UPSTREAMS.tsv`](UPSTREAMS.tsv) |
 | [`server/`](server) | `sessions`, the command that lists, starts and stops the server's two Claude sessions, over SSH too, pulls their repos first, and [starts them after a reboot](docs/oracle-cloud.md#keep-several-sessions-running) |
+| [`docs/workflow.md`](docs/workflow.md) | How I work: what each piece is for, when I use it, and a flow chart for each part |
 | [`docs/oracle-cloud.md`](docs/oracle-cloud.md) | The $0 cloud server my Claude sessions run on |
 | [`DECISIONS.md`](DECISIONS.md) | Why each rule exists, and what went wrong first |
 

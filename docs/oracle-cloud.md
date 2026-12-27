@@ -184,6 +184,8 @@ A project that runs here adds its own steps. fine-print's are in its
 
 ## 5. Day to day
 
+When I use each way in, and when I restart what, is in [how I work](workflow.md#getting-into-the-server).
+
 | To | Do |
 |---|---|
 | Check on it from anywhere (even a phone SSH app) | `ssh -i ~/.ssh/oracle.key ubuntu@<public IP>`, then `tmux attach -t claude`; detach with **Ctrl+B, D** (never type `exit` there) |

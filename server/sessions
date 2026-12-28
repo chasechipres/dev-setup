@@ -12,7 +12,8 @@ conf=${SESSIONS_CONF:-$HOME/.config/sessions.conf}
 socket=${SESSIONS_SOCKET:-default}      # test.sh uses its own socket and a stand-in for claude
 claude=${SESSIONS_CLAUDE:-claude}
 slice=sessions${SESSIONS_SOCKET:+-test}.slice
-high=2560M max=3G                       # all sessions but the bot, together: slow down at the first, never pass the second
+high=2560M max=3G                       # all sessions together: slow down at the first, never pass the second. fine-print's runs are outside it
+own_timer=$HOME/fine-print              # a timer starts its runs, and each one pulls first. No session pulls here, maybe in the middle of one
 off_limits=$HOME/.claude/rules/off-limits.md
 self=$(realpath "$0")
 
@@ -31,7 +32,7 @@ pane() { t list-panes -t "=$1" -F '#{pane_pid}' 2>/dev/null | head -1; }
 claude_in() { local p; p=$(pane "$1"); [ -n "$p" ] && pgrep -P "$p$(pgrep -P "$p" | sed 's/^/,/' | tr -d '\n')" -x claude | head -1; }
 
 # What the Claude app's session list calls it.
-title() { case $1 in fp) echo 'fine-print on oracle vm';; repos) echo 'claude-box on oracle vm';; *) echo "$1 on oracle vm";; esac; }
+title() { case $1 in repos) echo 'claude-box on oracle vm';; *) echo "$1 on oracle vm";; esac; }
 
 list() {
   local name kind folder model pid state
@@ -50,9 +51,11 @@ pull_repos() {
   local folder d o others why out
   folder=$(realpath "$1")
   [ -f "$off_limits" ] || { echo "  pulled nothing: $off_limits is missing"; return; }
+  own_timer=$(realpath -m "$own_timer")
   others=$(awk '$1 !~ /^#/ && NF {print $3}' "$conf" | sed "s#^~#$HOME#" | xargs -r realpath -q)
   if [ -e "$folder/.git" ]; then echo "$folder"; else find "$folder" -mindepth 1 -maxdepth 3 -name '.?*' ! -name .git -prune -o -name .git -type d -printf '%h\n' 2>/dev/null | sort; fi |
   while read -r d; do
+    [[ $d/ == "$own_timer"/* ]] && continue
     while read -r o; do   # another session's folder is that session's to update
       [ "$o" != "$folder" ] && [[ $d/ == "$o"/* ]] && continue 2
     done <<< "$others"
@@ -69,27 +72,21 @@ pull_repos() {
 start() {
   load "$1"
   has "$name" && die "$name is already open: tmux attach -t $name"
+  case $kind in chat|phone) ;; *) die "unknown kind $kind in $conf";; esac   # like fine-print's old bot line: a timer runs it now
   [ -d "$folder" ] || die "$folder doesn't exist"
-  # Two sessions in one folder would reopen the same conversation, and two bots would do each run twice.
+  # Two sessions in one folder would reopen the same conversation.
   for p in $(pgrep -u "$(id -u)" -x claude); do
     [ "$(readlink "/proc/$p/cwd")" = "$(realpath -m "$place")" ] && die "Claude is already running in $place (process $p)"
   done
-  local wrap=()
-  if [ "$kind" != bot ]; then   # the bot's own start command pulls
-    pull_repos "$folder"
-    systemctl --user set-property --runtime "$slice" MemoryHigh=$high MemoryMax=$max MemorySwapMax=1G || die "couldn't set the memory limit"
-    wrap=(systemd-run --user --scope --quiet --collect --slice="$slice" -p OOMPolicy=continue)
-  fi
-  t new-session -d -s "$name" -c "$folder" "${wrap[@]}" bash -lc '"$0" run "$1"; exec bash' "$self" "$name" && echo "started $name: tmux attach -t $name"
+  pull_repos "$folder"
+  systemctl --user set-property --runtime "$slice" MemoryHigh=$high MemoryMax=$max MemorySwapMax=1G || die "couldn't set the memory limit"
+  t new-session -d -s "$name" -c "$folder" systemd-run --user --scope --quiet --collect --slice="$slice" -p OOMPolicy=continue bash -lc '"$0" run "$1"; exec bash' "$self" "$name" && echo "started $name: tmux attach -t $name"
 }
 
 # Runs inside the session's own tmux window.
 run() {
   load "$1"; [ "$place" = "$folder" ] || mkdir -p "$place"; cd "$place" || exit 1
   case $kind in
-    bot)   # fine-print's own start command, from its README. A fresh session has no schedule, so it adds each run once.
-      claude update; git pull --ff-only; uv sync; uv run fp sync --pull
-      exec "$claude" --permission-mode auto --name "$(title "$name")" "Do the run that's due now per CLAUDE.md, if one is, then check CronList and schedule any missing runs per CLAUDE.md's Schedule section. No duplicates.";;
     phone) # Remote Control stops after a long network outage, so it's started again.
       while :; do "$claude" remote-control --spawn worktree --capacity 2 --no-create-session-in-dir; sleep 60; done;;
     chat)  # Go on with the folder's last conversation, if it has one.
@@ -104,11 +101,6 @@ stop() {
   load "$1"
   has "$name" || { echo "$name isn't running"; return; }
   [ -n "${TMUX_PANE:-}" ] && [ "$(t display -p -t "$TMUX_PANE" '#{session_name}' 2>/dev/null)" = "$name" ] && die "you're inside $name: run this from another window"
-  if [ "$kind" = bot ]; then
-    [ -t 0 ] || die "only you can stop the bot: run this yourself in a terminal"
-    read -rp "This drops the bot's scheduled runs until it's started again. Don't do it during a run. Stop it? [y/N] " a
-    [ "$a" = y ] || die "left it running"
-  fi
   local p; p=$(claude_in "$name")
   [ -n "$p" ] && kill "$p" && for _ in $(seq 40); do kill -0 "$p" 2>/dev/null || break; sleep .25; done
   t kill-session -t "=$name"; echo "stopped $name"
@@ -121,7 +113,7 @@ add() {
   local line
   if [ $# = 1 ]; then
     grep -qiw -- "$1" "$off_limits" && die "$1 is off limits"
-    case $1 in fine-print*) die "a second session in fine-print could do the bot's runs twice";; esac
+    case $1 in fine-print*) die "fine-print has no session: a timer starts its runs";; esac
     [ -d "$HOME/duet/$1" ] || gh repo clone "chasechipres/$1" "$HOME/duet/$1" || die "couldn't clone $1"
     line="$1 phone ~/duet/$1"
   else

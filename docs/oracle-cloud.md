@@ -25,7 +25,7 @@ Cloud **Always Free** server for $0, and how the same account hosts my website. 
 
 | Server | Size | What it does |
 |---|---|---|
-| claude-box | 1 OCPU / 6 GB | Two Claude Code sessions in tmux: `fp` runs fine-print on a schedule, and `repos` does work on my other repos |
+| claude-box | 1 OCPU / 6 GB | `repos`, a Claude Code session in tmux for work on my repos, and fine-print, whose runs a timer starts |
 | web | 1 OCPU / 6 GB | [chasechipres.com](https://chasechipres.com), behind Cloudflare |
 
 ## Let Claude do the clicking (optional)
@@ -199,7 +199,7 @@ The monthly update is for the rest: Chrome, Tailscale, and a new kernel, which n
 
 ### Keep several sessions running
 
-Scheduled work lives inside a Claude session, so it stops when the server restarts. [`server/sessions`](../server/sessions) starts
+A Claude session stops when the server restarts, and so does the work scheduled in it. [`server/sessions`](../server/sessions) starts
 every session listed in `~/.config/sessions.conf`, after a reboot or when you ask:
 
 ```sh
@@ -226,22 +226,22 @@ cp ~/dev-setup/server/sessions.conf ~/.config/    # mine: change it to your fold
   notes Claude made there. The cost: Claude's auto mode checks each edit outside `~/sessions/repos` first, where it let one in the
   home folder through.
 - **Every start pulls first.** A chat updates the repo in its folder, or the repos inside it, up to three folders down. It skips and
-  names any with uncommitted work or work that isn't on GitHub, and leaves another session's folder alone. If a pull fails, it says
+  names any with uncommitted work or work that isn't on GitHub, and leaves another session's folder alone, and fine-print's, whose own runs pull it. If a pull fails, it says
   so and Claude still starts.
-- **Every start sets the name** you see in the Claude app: `fp` is "fine-print on oracle vm", `repos` is "claude-box on oracle vm",
+- **Every start sets the name** you see in the Claude app: `repos` is "claude-box on oracle vm",
   and a chat you add is its own name plus "on oracle vm". A name you give one in the app lasts until its next start. To change one
   for good, edit `title` in the script.
-- **The bot** is fine-print. Each start updates Claude, pulls, and sends the prompt that does a run that's due and adds each missing
-  one once, because its schedule starts empty. Only a person can stop it.
+- **fine-print isn't a session.** Its [own timer](https://github.com/chasechipres/fine-print/blob/main/docs/cloud.md#start-the-trader)
+  starts the runs, also after a reboot. A session that did them too would do each one twice, so `sessions` won't add it, and a line
+  for it from before starts nothing.
 - **A phone session** is optional, and I keep none. `sessions add whiteboard` starts one: it waits for you to start work from the
   Claude app, two at a time, each in its own worktree, on the model you pick there.
-- **Memory:** all but the bot share 3 GB, so they can't crowd it out. The limits are at the top of the script.
+- **Memory:** all sessions share 3 GB, so they can't crowd out fine-print's runs. The limits are at the top of the script.
 
 **To restart one from your PC,** without opening the desktop:
 
 ```sh
 ssh -t -i ~/.ssh/oracle.key ubuntu@<public IP> "~/.local/bin/sessions restart repos"
-ssh -t -i ~/.ssh/oracle.key ubuntu@<public IP> "~/.local/bin/sessions restart fp"      # asks first; answer y, but not during a run
 ```
 
 With Tailscale from [step 6](#6-optional-the-desktop-in-any-browser), use `claude-box` in place of the public IP. To look inside

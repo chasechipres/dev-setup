@@ -16,11 +16,11 @@ set the server up is in [the server guide](oracle-cloud.md), and why my rules ex
 | Cloud helpers | Claude sessions that Duet starts, one per task. Each works on a fresh copy of the repo and opens a pull request | For the code changes I ask for in Duet |
 | [Free Oracle server](oracle-cloud.md) | A computer that never sleeps, with my logins on it | For what has to stay on, or needs those logins |
 | `repos`, a session on the server | Repo and GitHub work that a cloud helper can't do | Repo settings, stuck merges, old branches, the server itself |
-| `fp`, a session on the server | Runs [fine-print](https://github.com/chasechipres/fine-print), my paper-trading bot | It runs by itself. I don't make code changes there |
-| [`sessions`](../server/sessions) | One command that lists, starts, stops and restarts those two | After a change they have to load, or when one is stuck |
-| [Remote Control](https://code.claude.com/docs/en/remote-control) | Opens a session on the server from the Claude app | To talk to `repos` or `fp` myself. They're listed as "claude-box on oracle vm" and "fine-print on oracle vm" |
+| [fine-print](https://github.com/chasechipres/fine-print), on the server | My paper-trading bot. A timer starts its runs, with no session open | It runs by itself. I don't make code changes there |
+| [`sessions`](../server/sessions) | One command that lists, starts, stops and restarts the sessions on the server. `repos` is the only one I keep | After a change it has to load, or when it's stuck |
+| [Remote Control](https://code.claude.com/docs/en/remote-control) | Opens a session on the server from the Claude app | To talk to `repos` myself. It's listed as "claude-box on oracle vm" |
 | [Tailscale](https://tailscale.com/) | A private network between my own devices | To reach the server's desktop, and SSH, from anywhere |
-| SSH | A terminal on the server, with a key and never a password | To restart a session |
+| SSH | A terminal on the server, with a key and never a password | To restart `repos`, or see how the bot is doing |
 | Browser desktop | The server's screen in a browser tab, through [Guacamole](https://guacamole.apache.org/) | When something on the server needs a sign-in |
 | GitHub | Where every change is reviewed, checked and kept | I read the pull request and say merge |
 | This repo | My rules, skills and guards, shared by every device I use | When I want Claude to work differently from now on |
@@ -69,22 +69,23 @@ flowchart TD
 
 ## The bot that never stops
 
-fine-print trades on paper: real prices, no real money. Its session stays open on the server, and each trading day has three runs.
+fine-print trades on paper: real prices, no real money. A timer on the server starts its three runs each trading day, and no session has to stay open.
 
 ```mermaid
 flowchart TD
     PUB[("public repo<br/>code and rules")] -->|"pull before every run"| FP
-    subgraph FP["fp, always open on the server"]
+    subgraph FP["fine-print, started by a timer on the server"]
         N["Morning<br/>find and read company news"] --> T["Afternoon<br/>decide, then paper trades"]
         T --> E["After the close<br/>record the day"]
-        E -->|"set up<br/>the next day"| N
     end
     FP -->|"save records"| PR[("private repo")]
 ```
 
 - **Two repos on purpose:** the code is public. Every run saves the bot's own records to a private repo, and never commits to the public one.
-- **Code changes come from outside:** they go through a pull request, like any project's, and the bot pulls them.
-- **The schedule lives in the open session.** Closing it drops the runs still to come, which is why it has a server and its own restart.
+- **Code changes come from outside:** they go through a pull request, like any project's, and the next run pulls them, rules included. Nothing needs a restart.
+- **The timer comes back by itself** after a reboot, and does a run it missed that day. Looking in on it, and stopping it, are in
+  [fine-print's cloud notes](https://github.com/chasechipres/fine-print/blob/main/docs/cloud.md#day-to-day).
+- **It's not a session.** Opening one that does the runs too would do each of them twice, so `sessions` won't start one.
 
 ## Getting into the server
 
@@ -94,7 +95,7 @@ Three ways in, from least to most effort. I use the first one that will do.
 flowchart TD
     Q{"What do I need<br/>on the server?"}
     Q -->|"talk to a session"| RC["Remote Control<br/>in the Claude app"]
-    Q -->|"restart one, or see<br/>why it's quiet"| SSH["SSH with my key"]
+    Q -->|"restart one, or see<br/>why something's quiet"| SSH["SSH with my key"]
     Q -->|"sign in to something"| GD["Browser desktop"]
     SSH --> TS["Tailscale,<br/>my devices only"]
     GD --> TS
@@ -114,36 +115,32 @@ Claude's sign-in on the server runs out after a few weeks, so I renew it by hand
 
 ```mermaid
 flowchart TD
-    ME["I type<br/>sessions restart"] --> W{"Which one?"}
-    BOOT["The server reboots"] --> UP["sessions up starts both"]
-    W -->|"repos"| R1["Pull its repos,<br/>skip unfinished<br/>work"]
-    W -->|"fp"| ASK["Asks me first:<br/>not during a run"]
-    ASK -->|"y"| F1["Update Claude,<br/>pull the bot's code"]
+    ME["I type<br/>sessions restart repos"] --> R1["Pull its repos,<br/>skip unfinished work"]
+    BOOT["The server reboots"] --> UP["sessions up<br/>starts repos"]
+    BOOT --> T["fine-print's timer<br/>comes back by itself"]
     UP --> R1
-    UP --> F1
     R1 --> R2["Go on with the<br/>last chat"]
-    F1 --> F2["Do a run that's<br/>due, set the rest"]
 ```
 
 | When | What I do |
 |---|---|
-| fine-print's rules changed | `sessions restart fp`, between runs. Until then it still sells what's due, but buys nothing new |
+| fine-print's code or rules changed | Nothing. Its next run pulls them |
 | I want `repos` on new rules or another model | `sessions restart repos`, after `sessions edit` for the model |
 | A session is stuck | Look at it over SSH first, then restart that one |
-| Monthly updates | Update and reboot the server. Both sessions should come back by themselves; I haven't tested that with a real reboot yet |
+| Monthly updates | Update and reboot the server, not during one of the bot's runs. `repos` and the timer should come back by themselves; I haven't tested that with a real reboot yet |
 
 `repos` starts without a question, because it runs in a folder I told Claude to trust once. After a long break Claude can still ask
 whether to resume a long conversation, and it waits for me there.
 
-A restart pulls first, so Claude starts on current code, and it names any repo it had to skip. It also sets the session's name in
-the Claude app. Only a person at a terminal can stop the bot. The exact commands are in [the server guide](oracle-cloud.md#keep-several-sessions-running).
+A restart pulls first, so Claude starts on current code, and it names any repo it had to skip. It leaves fine-print's folder to
+the bot. It also sets the session's name in the Claude app. The exact commands are in [the server guide](oracle-cloud.md#keep-several-sessions-running).
 
 ## What runs without me
 
 | How often | What | Where |
 |---|---|---|
 | Every hour in the daytime | Is anything waiting for my yes? Says nothing if not | Duet |
-| Three times each trading day | fine-print's runs | `fp` on the server |
+| Three times each trading day | fine-print's runs | A timer on the server |
 | Every day | Does each Claude page still match its repo? | Duet |
 | Every week | Did a skill I copied change at its source? | Duet |
 

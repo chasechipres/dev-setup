@@ -4,11 +4,9 @@ A [Claude Project](https://code.claude.com/docs/en/claude-projects) is one long 
 it and starts a thread, a cloud session of its own, for each piece of work. This page is when I use one instead of a channel in
 Claude Duet, how I set it up, and what I paste into it.
 
-| Repo | Where I work on it (December 29, 2026) |
-|---|---|
-| [canyon-sim](https://github.com/chasechipres/canyon-sim) | A Project. It was the trial |
-| apartment-designer, whiteboard, playlist-porter, personal-website | A Project each |
-| [fine-print](https://github.com/chasechipres/fine-print) | Its Duet channel |
+Since December 29, 2026, six of my repos have a Project each: [canyon-sim](https://github.com/chasechipres/canyon-sim), which was the
+trial, apartment-designer, whiteboard, playlist-porter, personal-website and
+[fine-print](https://github.com/chasechipres/fine-print). Their old Duet channels are archived.
 
 [Is it worth it](#is-it-worth-it) · [Where things go](#where-things-go) · [Before you start](#before-you-start)
 · [Set it up](#set-it-up) · [Instructions](#project-instructions) · [Notes](#notes-for-its-memory)
@@ -25,8 +23,10 @@ Claude Duet, how I set it up, and what I paste into it.
 
 **It suits** a repo with a steady stream of code changes, where a pull request is the only way in.
 
-**It doesn't suit** a repo whose merges reach something that runs by itself, or that depends on Duet's schedules and channels
-passing work to each other. For me that's fine-print. It isn't worth it for reading and planning either.
+**It takes more care** when a merge reaches something that runs by itself, or when the repo has scheduled tasks. fine-print has both, so
+it moved last, and its old tasks went off only after one had run in the Project.
+
+**It isn't worth it** for reading and planning.
 
 It also uses my plan faster than one session does: the coordinator, every running thread and every thread watching a pull request
 each count.
@@ -196,7 +196,8 @@ flowchart TD
 1. **Move what lives only in the channel.** Files go into the repo or the Project's Library, like the ones that build a Claude page.
 2. **Set the Project up** as above, with the channel's rules and a cleaned copy of its notes.
 3. **Tell the channel to stop** work on the repo.
-4. **Make each scheduled task again** in the Project, then switch the old one off, so nothing runs twice.
+4. **Make each scheduled task again** in the Project. When something depends on it, let it run there once first. Then switch the old one
+   off, so nothing runs twice.
 5. **Send the open tasks** to the Project.
 6. **Archive the channel** once the Project has the repo, the instructions and the notes, and nothing is left running in the channel.
 
@@ -217,7 +218,8 @@ One small change to canyon-sim, on December 29, 2026. I asked for it in Duet, an
   had no attribution.
 - The thread couldn't check the live site by itself. It said so, and asked me to allow the address.
 
-That's one task. A big idea put to a test, two threads at once and a scheduled task haven't been tried in a Project yet.
+That's one task. Since then, a scheduled task has run in fine-print's Project. A big idea put to a test and two threads at once
+haven't been tried in a Project yet.
 
 **I'd go back if** anything merges without my yes, or if I'm checking two places for the same news.
 

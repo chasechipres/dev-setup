@@ -14,7 +14,7 @@ I do this occasionally, and this is what it looks like when I do.
 flowchart TD
     ME(["Me, on my phone"])
     ME -->|"ask, and say merge"| PROJ["Claude Projects<br/>one per repo"]
-    ME -->|"ask for<br/>anything else"| DUET["Claude Duet<br/>fine-print, checks,<br/>reminders"]
+    ME -->|"ask for<br/>anything else"| DUET["Claude Duet<br/>checks, reminders,<br/>server work"]
     DUET -->|"passes on<br/>what I ask"| PROJ
     ME -->|"restarts and sign-ins,<br/>over Tailscale"| SERVER
     PROJ -->|"code changes"| HELP["Cloud sessions<br/>one per task"]

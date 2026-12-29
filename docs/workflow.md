@@ -4,7 +4,7 @@ Occasionally I code from my phone, and this is how. I ask for a change in one ap
 server, and nothing merges until I say so. This page is what each piece is for, when I use it, and what happens in between. How to
 set the server up is in [the server guide](oracle-cloud.md), and why my rules exist is in [DECISIONS.md](../DECISIONS.md).
 
-Each of my projects has [a Claude Project](claude-projects.md) of its own, except fine-print, which stays in its Duet channel.
+Each of my projects has [a Claude Project](claude-projects.md) of its own. Duet is where I ask for everything else.
 
 [The pieces](#the-pieces) · [Where work goes](#where-a-piece-of-work-goes) · [From an ask to a merge](#from-an-ask-to-a-merge)
 · [fine-print](#the-bot-that-never-stops) · [Getting into the server](#getting-into-the-server) · [Restarts](#restarts)
@@ -14,7 +14,7 @@ Each of my projects has [a Claude Project](claude-projects.md) of its own, excep
 
 | Piece | What it's for | When I use it |
 |---|---|---|
-| [Claude Duet](https://claude.com/product/claude-duet) | Where I ask for anything, and where my checks and reminders run. It passes a change on to the repo's Project, and fine-print has a channel of its own here | When I code from my phone |
+| [Claude Duet](https://claude.com/product/claude-duet) | Where I ask for anything, and where my reminders and the checks that aren't about one project run. It passes a change on to the project's own Claude Project | When I code from my phone |
 | [Claude Projects](claude-projects.md) | One per repo, so its history and decisions stay together. A coordinator takes what I ask and starts a session for each task | To change a repo, and to say merge |
 | Cloud helpers | Claude sessions, one per task. A Project calls them threads. Each works on a fresh copy of the repo and opens a pull request | For the code changes I ask for |
 | [Free Oracle server](oracle-cloud.md) | A computer that never sleeps, with my logins on it | For what has to stay on, or needs those logins |
@@ -36,7 +36,7 @@ From my phone, I start in Duet or in the repo's Project. I only go to the server
 flowchart TD
     Q{"What do I need?"}
     Q -->|"a change to a project"| D["Ask in its Project,<br/>or in Duet"]
-    Q -->|"a check or a reminder"| T["Duet, on a schedule"]
+    Q -->|"a check or a reminder"| T["Duet or its Project,<br/>on a schedule"]
     Q -->|"a restart"| S["SSH, then sessions"]
     Q -->|"a sign-in on the server"| B["Browser desktop"]
     D --> H["A cloud helper does it"]
@@ -64,7 +64,7 @@ flowchart TD
     S --> G["Its Claude page,<br/>if it has one"]
 ```
 
-- **I say merge in the Project,** even when I asked in Duet. For fine-print, that's its Duet channel.
+- **I say merge in the Project,** even when I asked in Duet.
 - **README and docs go in the same pull request** as the change, so they're never a version behind.
 - **The checks** are the project's own tests, plus the guard against AI attribution that [`new-repo`](../plugins/chase/skills/new-repo)
   gives every repo.
@@ -144,6 +144,9 @@ the bot. It also sets the session's name in the Claude app. The exact commands a
 | How often | What | Where |
 |---|---|---|
 | Three times each trading day | fine-print's runs | A timer on the server |
+| Every trading day, after the close | What fine-print did on paper that day | Duet |
 | Every week | Did a skill I copied change at its source? | Duet |
+| Every week | How is fine-print doing? | Its Project |
+| Every week | Is three.js ready for canyon-sim's next step? | Its Project |
 
-The skill check only looks and tells me, and the bot can only trade on paper. Anything that needs a change waits for me.
+The checks only look and tell me, and the bot can only trade on paper. Anything that needs a change waits for me.

@@ -3,6 +3,20 @@
 Newest first. Each entry is what happened, what I decided and what it costs me. If an entry stops being true, I change
 the rule and say so here instead of deleting the entry.
 
+## A Claude Project per repo (December 2026)
+
+**What happened:** my repos ran in Duet channels. Claude Projects give a repo a coordinator, threads and settings of its own. I tried
+it on canyon-sim first: one small change, asked for in Duet, came back as a pull request with pictures, and merged only when I said
+so in the Project.
+
+**Decided:** each of my projects has a Claude Project. [The guide](docs/claude-projects.md) says how to set one up, and what to paste.
+fine-print moved last, because its merges reach a bot that runs by itself: its scheduled task had to work in the Project before the old
+one went off. An old channel is archived and not deleted, once nothing runs there and the Project has what it needs.
+
+**Cost:** two apps, since reminders, the checks that aren't about one project, and fine-print's daily update stay in Duet. A Project's
+threads skip the hooks in a repo's settings, so I lean harder on the checks GitHub requires. And one task was a small trial, so the
+guide lists what it didn't cover.
+
 ## Principles, goals and a test before a big idea (December 2026)
 
 **What happened:** I saw [a post by lauren](https://x.com/poteto/status/2137630422595231887) about working with three skills:

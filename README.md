@@ -13,10 +13,13 @@ I do this occasionally, and this is what it looks like when I do.
 ```mermaid
 flowchart TD
     ME(["Me, on my phone"])
-    ME -->|"ask, and say merge"| DUET["Claude Duet<br/>a channel per project"]
+    ME -->|"ask, and say merge"| PROJ["Claude Projects<br/>one per repo"]
+    ME -->|"ask for<br/>anything else"| DUET["Claude Duet<br/>checks, reminders,<br/>server work"]
+    DUET -->|"passes on<br/>what I ask"| PROJ
     ME -->|"restarts and sign-ins,<br/>over Tailscale"| SERVER
-    DUET -->|"code changes"| HELP["Cloud helpers<br/>one per task"]
-    DUET -->|"what helpers<br/>can't do"| REPOS
+    PROJ -->|"code changes"| HELP["Cloud sessions<br/>one per task"]
+    DUET --> HELP
+    DUET -->|"what they<br/>can't do"| REPOS
     subgraph SERVER["Free Oracle server"]
         REPOS["repos<br/>GitHub work"]
         FP["fine-print<br/>my paper-trading bot,<br/>on a timer"]
@@ -28,8 +31,8 @@ flowchart TD
 
 | When I want to | I use |
 |---|---|
-| Change a project | Its channel in Claude Duet. A cloud helper drafts a pull request with the README updated, and I say merge |
-| Do something on GitHub a helper can't | `repos`, a Claude session on my server |
+| Change a project | Its [Claude Project](docs/claude-projects.md), or Claude Duet, which passes it on. A cloud session drafts a pull request with the README updated, and I say merge |
+| Do something on GitHub a cloud session can't | `repos`, a Claude session on my server |
 | Keep something running all day | The server. [fine-print](https://github.com/chasechipres/fine-print), my paper-trading bot, runs there from a timer of its own, with no session to keep open, and saves its records to a private repo |
 | Restart `repos` | SSH over Tailscale, then [`sessions restart`](docs/workflow.md#restarts) |
 | Sign in to something on the server | Its desktop, in a browser tab |
@@ -47,6 +50,7 @@ the server, and restarts.
 | [`plugins/forks/`](plugins/forks) | Other people's skills I use, with source, license and version in [`UPSTREAMS.tsv`](UPSTREAMS.tsv) |
 | [`server/`](server) | `sessions`, the command that lists, starts and stops the server's Claude sessions, over SSH too, pulls their repos first, names them in the Claude app, runs `repos` where Claude remembers I trust it, and [starts them after a reboot](docs/oracle-cloud.md#keep-several-sessions-running) |
 | [`docs/workflow.md`](docs/workflow.md) | How I occasionally code from my phone: what each piece is for, when I use it, and a flow chart for each part |
+| [`docs/claude-projects.md`](docs/claude-projects.md) | How I run a repo as a Claude Project, how to move one there from a Duet channel, and the text to paste |
 | [`docs/oracle-cloud.md`](docs/oracle-cloud.md) | The $0 cloud server my Claude sessions run on |
 | [`DECISIONS.md`](DECISIONS.md) | Why each rule exists, and what went wrong first |
 

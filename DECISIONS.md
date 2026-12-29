@@ -3,17 +3,18 @@
 Newest first. Each entry is what happened, what I decided and what it costs me. If an entry stops being true, I change
 the rule and say so here instead of deleting the entry.
 
-## A Claude Project per repo, on trial first (December 2026)
+## A Claude Project per repo (December 2026)
 
-**What happened:** Claude Projects give a repo a coordinator, threads and settings of its own. My repos run in Duet channels, which
-already give me helpers that work side by side, so the gain is smaller for me than it sounds.
+**What happened:** my repos ran in Duet channels. Claude Projects give a repo a coordinator, threads and settings of its own. I tried
+it on canyon-sim first: one small change, asked for in Duet, came back as a pull request with pictures, and merged only when I said
+so in the Project.
 
-**Decided:** one repo tries it first, canyon-sim. [The guide](docs/claude-projects.md) says how it's set up, what to paste and what
-would make me stop. Other repos follow one at a time, and only if that works. fine-print stays where it is, because its merges
-reach a bot that runs by itself.
+**Decided:** every repo but fine-print moves to a Project. [The guide](docs/claude-projects.md) says how, and what to paste.
+fine-print stays in Duet, because its merges reach a bot that runs by itself, and its checks depend on Duet channels passing work to
+each other. An old channel is archived and not deleted, once nothing runs there and the Project has what it needs.
 
-**Cost:** two places to look while the trial runs. And a Project's threads skip the hooks in a repo's settings, so I lean harder on
-the checks GitHub requires.
+**Cost:** two apps, since checks, reminders and fine-print stay in Duet. A Project's threads skip the hooks in a repo's settings, so I
+lean harder on the checks GitHub requires. And one task is a small trial, so the guide lists what it didn't cover.
 
 ## Principles, goals and a test before a big idea (December 2026)
 

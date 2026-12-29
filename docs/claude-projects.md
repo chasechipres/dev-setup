@@ -4,11 +4,11 @@ A [Claude Project](https://code.claude.com/docs/en/claude-projects) is one long 
 it and starts a thread, a cloud session of its own, for each piece of work. This page is when I use one instead of a channel in
 Claude Duet, how I set it up, and what I paste into it.
 
-| Repo | Where it runs, on December 29, 2026 |
+| Repo | Where I work on it (December 29, 2026) |
 |---|---|
 | [canyon-sim](https://github.com/chasechipres/canyon-sim) | A Project. It was the trial |
-| apartment-designer, whiteboard, playlist-porter, personal-website | Moving to Projects |
-| [fine-print](https://github.com/chasechipres/fine-print) | Staying in its Duet channel |
+| apartment-designer, whiteboard, playlist-porter, personal-website | A Project each |
+| [fine-print](https://github.com/chasechipres/fine-print) | Its Duet channel |
 
 [Is it worth it](#is-it-worth-it) · [Where things go](#where-things-go) · [Before you start](#before-you-start)
 · [Set it up](#set-it-up) · [Instructions](#project-instructions) · [Notes](#notes-for-its-memory)
@@ -83,6 +83,11 @@ threads read neither. Instructions are followed, not enforced, so the guard that
 
 **Letting Duet read it:** that's **Let Claude access this project from elsewhere**, under **Project settings > General**. Claude in
 my other Projects can then read it too, and can stop or archive its threads.
+
+**Web links,** like the live site or a Claude page: the Project's Claude can't add them to its context. It keeps them in project memory,
+or I add them by hand in the Project's settings.
+
+**The look:** Duet can't set a Project's icon, color, pin or place in the list, so I do that myself.
 
 **A live site:** a thread can't open one until I allow its address. It asks inside the thread, and the setting stays on for
 later threads.

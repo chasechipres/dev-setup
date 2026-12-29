@@ -9,9 +9,9 @@ the rule and say so here instead of deleting the entry.
 it on canyon-sim first: one small change, asked for in Duet, came back as a pull request with pictures, and merged only when I said
 so in the Project.
 
-**Decided:** every repo but fine-print moves to a Project. [The guide](docs/claude-projects.md) says how, and what to paste.
-fine-print stays in Duet, because its merges reach a bot that runs by itself, and its checks depend on Duet channels passing work to
-each other. An old channel is archived and not deleted, once nothing runs there and the Project has what it needs.
+**Decided:** canyon-sim, apartment-designer, whiteboard, playlist-porter and personal-website each have a Project.
+[The guide](docs/claude-projects.md) says how to set one up, and what to paste. fine-print stays in Duet, because its merges reach a
+bot that runs by itself, and its checks depend on Duet channels passing work to each other. An old channel is archived and not deleted, once nothing runs there and the Project has what it needs.
 
 **Cost:** two apps, since checks, reminders and fine-print stay in Duet. A Project's threads skip the hooks in a repo's settings, so I
 lean harder on the checks GitHub requires. And one task is a small trial, so the guide lists what it didn't cover.

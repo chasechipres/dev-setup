@@ -4,8 +4,7 @@ Occasionally I code from my phone, and this is how. I ask for a change in one ap
 server, and nothing merges until I say so. This page is what each piece is for, when I use it, and what happens in between. How to
 set the server up is in [the server guide](oracle-cloud.md), and why my rules exist is in [DECISIONS.md](../DECISIONS.md).
 
-My repos are moving from Duet channels to [Claude Projects](claude-projects.md), one Project each. That page says which are there.
-fine-print stays in its channel, and a repo that hasn't moved yet still works the way fine-print does.
+Each of my projects has [a Claude Project](claude-projects.md) of its own, except fine-print, which stays in its Duet channel.
 
 [The pieces](#the-pieces) · [Where work goes](#where-a-piece-of-work-goes) · [From an ask to a merge](#from-an-ask-to-a-merge)
 · [fine-print](#the-bot-that-never-stops) · [Getting into the server](#getting-into-the-server) · [Restarts](#restarts)

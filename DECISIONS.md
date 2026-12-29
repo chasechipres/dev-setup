@@ -3,6 +3,18 @@
 Newest first. Each entry is what happened, what I decided and what it costs me. If an entry stops being true, I change
 the rule and say so here instead of deleting the entry.
 
+## A Claude Project per repo, on trial first (December 2026)
+
+**What happened:** Claude Projects give a repo a coordinator, threads and settings of its own. My repos run in Duet channels, which
+already give me helpers that work side by side, so the gain is smaller for me than it sounds.
+
+**Decided:** one repo tries it first, canyon-sim. [The guide](docs/claude-projects.md) says how it's set up, what to paste and what
+would make me stop. Other repos follow one at a time, and only if that works. fine-print stays where it is, because its merges
+reach a bot that runs by itself.
+
+**Cost:** two places to look while the trial runs. And a Project's threads skip the hooks in a repo's settings, so I lean harder on
+the checks GitHub requires.
+
 ## Principles, goals and a test before a big idea (December 2026)
 
 **What happened:** I saw [a post by lauren](https://x.com/poteto/status/2137630422595231887) about working with three skills:

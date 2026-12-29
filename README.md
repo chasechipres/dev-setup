@@ -47,6 +47,7 @@ the server, and restarts.
 | [`plugins/forks/`](plugins/forks) | Other people's skills I use, with source, license and version in [`UPSTREAMS.tsv`](UPSTREAMS.tsv) |
 | [`server/`](server) | `sessions`, the command that lists, starts and stops the server's Claude sessions, over SSH too, pulls their repos first, names them in the Claude app, runs `repos` where Claude remembers I trust it, and [starts them after a reboot](docs/oracle-cloud.md#keep-several-sessions-running) |
 | [`docs/workflow.md`](docs/workflow.md) | How I occasionally code from my phone: what each piece is for, when I use it, and a flow chart for each part |
+| [`docs/claude-projects.md`](docs/claude-projects.md) | On trial: how I'd run a repo as a Claude Project instead of a Duet channel, with the text to paste |
 | [`docs/oracle-cloud.md`](docs/oracle-cloud.md) | The $0 cloud server my Claude sessions run on |
 | [`DECISIONS.md`](DECISIONS.md) | Why each rule exists, and what went wrong first |
 

@@ -4,6 +4,9 @@ Occasionally I code from my phone, and this is how. I ask for a change in one ap
 server, and nothing merges until I say so. This page is what each piece is for, when I use it, and what happens in between. How to
 set the server up is in [the server guide](oracle-cloud.md), and why my rules exist is in [DECISIONS.md](../DECISIONS.md).
 
+**On trial:** running a repo as [a Claude Project](claude-projects.md) instead of a Duet channel. Nothing here changes until that
+has worked.
+
 [The pieces](#the-pieces) · [Where work goes](#where-a-piece-of-work-goes) · [From an ask to a merge](#from-an-ask-to-a-merge)
 · [fine-print](#the-bot-that-never-stops) · [Getting into the server](#getting-into-the-server) · [Restarts](#restarts)
 · [What runs without me](#what-runs-without-me)

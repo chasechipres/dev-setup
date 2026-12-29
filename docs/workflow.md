@@ -139,9 +139,7 @@ the bot. It also sets the session's name in the Claude app. The exact commands a
 
 | How often | What | Where |
 |---|---|---|
-| Every hour in the daytime | Is anything waiting for my yes? Says nothing if not | Duet |
 | Three times each trading day | fine-print's runs | A timer on the server |
-| Every day | Does each Claude page still match its repo? | Duet |
 | Every week | Did a skill I copied change at its source? | Duet |
 
-Each one only looks and tells me, apart from the bot, which can only trade on paper. Anything that needs a change waits for me.
+The skill check only looks and tells me, and the bot can only trade on paper. Anything that needs a change waits for me.

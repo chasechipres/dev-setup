@@ -3,6 +3,22 @@
 Newest first. Each entry is what happened, what I decided and what it costs me. If an entry stops being true, I change
 the rule and say so here instead of deleting the entry.
 
+## Principles, goals and a test before a big idea (December 2026)
+
+**What happened:** I saw [a post by lauren](https://x.com/poteto/status/2137630422595231887) about working with three skills:
+design principles, project goals and empirical research. Next to that, my own setup had rules but a gap: canyon-sim had a download
+limit, and nothing that said what "good" means for its speed, its look or its animals. I found no published copy of lauren's
+skills, so there was nothing to fork.
+
+**Decided:** I wrote my own three from the idea. They say how to write and use principles and goals, and each project keeps its own
+in `docs/`, because a principle for one can be wrong for another. The post is about agents that decide more by themselves. Mine still
+need my yes for everything they needed it for before, and I loosen that one kind of choice at a time, in a project's own rules.
+
+Several of my repos say not to benchmark or compare versions unless I ask. The research skill counts my weighing a big idea as
+asking, for that idea only. For everything else the rule stands.
+
+**Cost:** two more files to keep true in each project that uses them, and a big idea waits for its test before anything is built.
+
 ## `repos` runs in a folder of its own (December 2026)
 
 **What happened:** `repos` ran in my home folder, and after every restart it stopped at "Trust this folder?". Claude never saves a

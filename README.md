@@ -100,11 +100,18 @@ file in every project, and `install.sh` says so when a device doesn't have it.
 |---|---|
 | `/chase:new-repo` | Give a repo my guards: no AI attribution, checks before a push, README kept current, squash-only PRs |
 | `/chase:design-recap` | See the design choices Claude made on its own, and what else it considered, when I approve a UI change ([idea](https://x.com/trq212/status/2136923689232855137), by Thariq) |
+| `/chase:design-principles` | Have Claude settle the choices I left open the way I would, and check that it does |
+| `/chase:project-goals` | Say what "better" means for a project, with a number or a picture for each goal |
+| `/chase:empirical-research` | Try a small test that could prove a big idea wrong before I build it |
 | `/forks:drive-screen` | Let Claude click through an app or console that has no command line ([source](https://github.com/coleam00/skills)) |
 | `/forks:grilling` | Question a plan in rounds until every decision is settled, before anything is built ([source](https://github.com/mattpocock/skills), by Matt Pocock) |
 | `/forks:unslop` | Find what makes a screen look AI-made, agree on a direction, then fix it ([source](https://github.com/heydamir/unslop), by Damir Sokolovsky, CC BY 4.0) |
 | `/forks:impeccable` | Design a screen, or critique, audit and polish one ([source](https://github.com/pbakaus/impeccable), by Paul Bakaus) |
 | `/forks:security-audit` | Review one change for security holes, or audit a whole repo ([source](https://github.com/cloudflare/security-audit-skill), by Cloudflare) |
+
+The three after `design-recap` work together ([idea](https://x.com/poteto/status/2137630422595231887), by lauren). The skills say
+how to write and use principles and goals. The principles and goals themselves stay in each project, in `docs/principles.md` and
+`docs/goals.md`.
 
 Claude can also start these by itself when a request fits. `unslop` has optional scripts that need Playwright, and ffmpeg
 for video. Nothing here installs either. `security-audit` needs Node. Reviewing one change takes one agent, and a full audit

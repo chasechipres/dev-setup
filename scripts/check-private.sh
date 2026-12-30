@@ -14,8 +14,9 @@ hits=$(git ls-files -z | grep -zvE '^scripts/check-private\.sh$|^plugins/forks/s
   -e 'ocid1\.[a-z]+' \
   -e '[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}' \
   -e 'BEGIN [A-Z ]*PRIVATE KEY' || true)
-# Allowed: localhost, "any address", Cloudflare's public DNS, example.com and example.invalid, git@github.com and noreply addresses.
-hits=$(printf '%s\n' "$hits" | sed -E 's/127\.0\.0\.1|0\.0\.0\.0|1\.1\.1\.1|[A-Za-z0-9._%+-]+@example\.(com|invalid)|git@github\.com|noreply@[a-z.]+//g' \
+# Allowed: localhost, "any address", Cloudflare's public DNS, example.com and example.invalid, git@github.com, noreply addresses, and the one in
+# Jane Street's license, which has to stay as they wrote it.
+hits=$(printf '%s\n' "$hits" | sed -E 's/127\.0\.0\.1|0\.0\.0\.0|1\.1\.1\.1|[A-Za-z0-9._%+-]+@example\.(com|invalid)|git@github\.com|opensource-contacts@janestreet\.com|noreply@[a-z.]+//g' \
   | grep -E '([0-9]{1,3}\.){3}[0-9]{1,3}|[a-z0-9-]+\.ts\.net|ocid1\.|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}|PRIVATE KEY' || true)
 if [ -n "$hits" ]; then echo "private details (use a placeholder like <public IP>):"; echo "$hits"; bad=1; fi
 exit $bad

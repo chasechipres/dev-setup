@@ -109,6 +109,7 @@ file in every project, and `install.sh` says so when a device doesn't have it.
 | `/chase:empirical-research` | Try a small test that could prove a big idea wrong before I build it |
 | `/forks:drive-screen` | Let Claude click through an app or console that has no command line ([source](https://github.com/coleam00/skills)) |
 | `/forks:grilling` | Question a plan in rounds until every decision is settled, before anything is built ([source](https://github.com/mattpocock/skills), by Matt Pocock) |
+| `/forks:socratic-tutor` | Learn a topic by answering questions until I've mastered it, not by reading an explanation ([source](https://github.com/janestreet/agent_skills), by Jane Street) |
 | `/forks:unslop` | Find what makes a screen look AI-made, agree on a direction, then fix it ([source](https://github.com/heydamir/unslop), by Damir Sokolovsky, CC BY 4.0) |
 | `/forks:impeccable` | Design a screen, or critique, audit and polish one ([source](https://github.com/pbakaus/impeccable), by Paul Bakaus) |
 | `/forks:security-audit` | Review one change for security holes, or audit a whole repo ([source](https://github.com/cloudflare/security-audit-skill), by Cloudflare) |

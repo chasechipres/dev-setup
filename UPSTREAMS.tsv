@@ -5,3 +5,4 @@ plugins/forks/skills/grilling	mattpocock/skills	skills/productivity/grilling	688
 plugins/forks/skills/unslop	heydamir/unslop	skills/unslop	86c7e48a902b3ebab404a79489efdf16ae068773	Attribution 4.0 International	Fixes screens that look AI-made
 plugins/forks/skills/security-audit	cloudflare/security-audit-skill	skills/security-audit	ff8913ca900023b4b50b7d0db54fb9c321d7d29f	MIT License	Reviews a change or a repo for security holes
 plugins/forks/skills/impeccable	pbakaus/impeccable	.claude/skills/impeccable	baf94cc174f06237455ae511b7c0fff5ee38390f	Apache License 2.0	Designs, critiques and polishes screens
+plugins/forks/skills/socratic-tutor	janestreet/agent_skills	socratic-tutor	45a7e47ad18b692e0df94df5619bc38b482f3d51	The MIT License	Teaches me by asking questions instead of giving the answer
